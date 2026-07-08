@@ -7,18 +7,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Companion Chat</title>
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="assets/icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #ff6b8a;
-            --secondary: #667eea;
-            --accent: #ffd93d;
             --bg-gradient-start: #667eea;
             --bg-gradient-end: #764ba2;
             --chat-bg: rgba(255,255,255,0.15);
-            --text-light: white;
             --bot-msg-bg: white;
             --bot-msg-text: #333;
             --user-msg-bg: #ff6b8a;
@@ -37,7 +32,6 @@
             touch-action: manipulation;
         }
 
-        /* ===== SETTINGS PANEL ===== */
         .settings-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -135,7 +129,6 @@
         }
         .save-btn:active { transform: scale(0.97); }
 
-        /* ===== MAIN APP ===== */
         .app-container {
             height: 100vh;
             height: 100dvh;
@@ -145,7 +138,6 @@
             position: relative;
         }
 
-        /* Header */
         .header {
             display: flex;
             align-items: center;
@@ -159,7 +151,7 @@
         .header-avatar {
             width: 40px; height: 40px;
             border-radius: 50%;
-            background: var(--avatar-skin, linear-gradient(145deg, #ff9a9e, #fecfef));
+            background: linear-gradient(145deg, #ff9a9e, #fecfef);
             display: flex; align-items: center; justify-content: center;
             font-size: 20px;
             border: 2px solid white;
@@ -180,7 +172,6 @@
         }
         .settings-btn:active { transform: rotate(30deg) scale(0.9); }
 
-        /* Avatar Section - ENHANCED */
         .avatar-section {
             display: flex;
             flex-direction: column;
@@ -359,48 +350,41 @@
             0% { height: 14px; width: 28px; border-radius: 0 0 28px 28px; }
             100% { height: 20px; width: 22px; border-radius: 50%; }
         }
-        /* Expression: Happy */
         .mouth.happy {
             width: 32px; height: 18px;
             border-radius: 0 0 32px 32px;
             background: linear-gradient(to bottom, #ff6b8a, #ff4757);
         }
-        /* Expression: Sad */
         .mouth.sad {
             width: 20px; height: 10px;
             border-radius: 10px 10px 0 0;
             background: linear-gradient(to bottom, #e85d75, #c44569);
             margin-top: 12px;
         }
-        /* Expression: Surprised */
         .mouth.surprised {
             width: 18px; height: 20px;
             border-radius: 50%;
             background: linear-gradient(to bottom, #ff6b8a, #ff4757);
             margin-top: 8px;
         }
-        /* Expression: Flirty/Kiss */
         .mouth.kiss {
             width: 16px; height: 10px;
             border-radius: 50%;
             background: linear-gradient(to bottom, #ff6b8a, #e85d75);
             margin-top: 12px;
         }
-        /* Expression: Angry */
         .mouth.angry {
             width: 24px; height: 8px;
             border-radius: 0 0 24px 24px;
             background: #c44569;
             margin-top: 14px;
         }
-        /* Expression: Sleepy */
         .mouth.sleepy {
             width: 14px; height: 4px;
             border-radius: 4px;
             background: #e85d75;
             margin-top: 14px;
         }
-        /* Expression: Excited */
         .mouth.excited {
             width: 30px; height: 22px;
             border-radius: 0 0 30px 30px;
@@ -447,7 +431,6 @@
             transition: all 0.5s ease;
         }
 
-        /* Suggestions */
         .suggestions {
             display: flex;
             gap: 8px;
@@ -472,7 +455,6 @@
         .suggestion-chip:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
         .suggestion-chip:active { transform: scale(0.95); }
 
-        /* Chat Area */
         .chat-area {
             flex: 1;
             overflow-y: auto;
@@ -538,7 +520,6 @@
         }
         .message.user .message-time { color: rgba(255,255,255,0.7); }
 
-        /* Typing */
         .typing-indicator {
             display: none;
             align-self: flex-start;
@@ -563,7 +544,6 @@
             40% { transform: scale(1); }
         }
 
-        /* Input */
         .input-section {
             padding: 10px 12px;
             background: var(--chat-bg);
@@ -603,7 +583,7 @@
             color: white;
         }
         .image-btn {
-            background: var(--accent);
+            background: var(--accent, #ffd93d);
             color: #333;
         }
         .voice-btn {
@@ -615,7 +595,6 @@
             box-shadow: 0 1px 4px rgba(0,0,0,0.2);
         }
 
-        /* Lightbox */
         .lightbox {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -651,12 +630,10 @@
             backdrop-filter: blur(4px);
         }
 
-        /* Scrollbar */
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
 
-        /* Mobile */
         @media (max-width: 480px) {
             .avatar-wrapper { width: 110px; height: 110px; }
             .avatar-circle { width: 110px; height: 110px; }
@@ -666,7 +643,6 @@
             .suggestion-chip { padding: 6px 12px; font-size: 11px; }
         }
 
-        /* Floating hearts animation */
         .heart-float {
             position: fixed;
             color: var(--primary);
@@ -683,10 +659,9 @@
 </head>
 <body>
 
-<!-- ===== SETTINGS PANEL ===== -->
 <div class="settings-overlay" id="settingsOverlay">
     <div class="settings-panel">
-        <h2>⚙️ Customize Companion</h2>
+        <h2>Customize Companion</h2>
 
         <div class="setting-group">
             <label>Companion Name</label>
@@ -696,11 +671,11 @@
         <div class="setting-group">
             <label>Personality</label>
             <select id="personalitySelect">
-                <option value="flirty">Flirty & Playful 💕</option>
-                <option value="caring">Caring & Supportive 🤗</option>
-                <option value="witty">Witty & Sarcastic 😏</option>
-                <option value="shy">Shy & Sweet 🌸</option>
-                <option value="dominant">Confident & Bold 🔥</option>
+                <option value="flirty">Flirty & Playful</option>
+                <option value="caring">Caring & Supportive</option>
+                <option value="witty">Witty & Sarcastic</option>
+                <option value="shy">Shy & Sweet</option>
+                <option value="dominant">Confident & Bold</option>
             </select>
         </div>
 
@@ -721,24 +696,24 @@
         <div class="setting-group">
             <label>Avatar Style</label>
             <select id="avatarStyle">
-                <option value="cute">Cute Anime Face 😊</option>
-                <option value="emoji">Emoji Avatar 😎</option>
-                <option value="minimal">Minimal Circle ●</option>
+                <option value="cute">Cute Anime Face</option>
+                <option value="emoji">Emoji Avatar</option>
+                <option value="minimal">Minimal Circle</option>
             </select>
         </div>
 
         <div class="toggle-row">
-            <span>🔊 Voice Responses (TTS)</span>
+            <span>Voice Responses (TTS)</span>
             <div class="toggle-switch" id="voiceToggle" onclick="this.classList.toggle('on')"></div>
         </div>
 
         <div class="toggle-row">
-            <span>🎭 Adult Mode (18+ Chat)</span>
+            <span>Adult Mode (18+ Chat)</span>
             <div class="toggle-switch on" id="nsfwToggle" onclick="this.classList.toggle('on')"></div>
         </div>
 
         <div class="toggle-row">
-            <span>💕 Floating Hearts</span>
+            <span>Floating Hearts</span>
             <div class="toggle-switch on" id="heartsToggle" onclick="this.classList.toggle('on')"></div>
         </div>
 
@@ -755,27 +730,25 @@
             <input type="text" id="userName" value="" placeholder="What should I call you?">
         </div>
 
-        <button class="save-btn" onclick="saveSettings()">💾 Save & Apply</button>
+        <button class="save-btn" onclick="saveSettings()">Save & Apply</button>
     </div>
 </div>
 
-<!-- ===== LIGHTBOX ===== -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <button class="lightbox-close" onclick="closeLightbox()">X</button>
     <img src="" alt="Full size" id="lightboxImg">
 </div>
 
-<!-- ===== MAIN APP ===== -->
 <div class="app-container" id="appContainer">
     <div class="header">
         <div class="header-left">
-            <div class="header-avatar" id="headerAvatar">✨</div>
+            <div class="header-avatar" id="headerAvatar">*</div>
             <div class="header-info">
                 <h3 id="headerName">Aria</h3>
-                <span>● Online now</span>
+                <span>Online now</span>
             </div>
         </div>
-        <button class="settings-btn" onclick="openSettings()">⚙️</button>
+        <button class="settings-btn" onclick="openSettings()">*</button>
     </div>
 
     <div class="avatar-section">
@@ -815,21 +788,21 @@
             </div>
             <div class="status-dot"></div>
         </div>
-        <div class="name-tag" id="avatarName">✨ Aria</div>
-        <div class="mood-tag" id="moodTag">Feeling happy to see you 💕</div>
+        <div class="name-tag" id="avatarName">* Aria</div>
+        <div class="mood-tag" id="moodTag">Feeling happy to see you</div>
     </div>
 
     <div class="suggestions" id="suggestions">
-        <span class="suggestion-chip" onclick="sendQuick('Hey beautiful! How are you?')">👋 Say Hi</span>
-        <span class="suggestion-chip" onclick="sendQuick('Tell me something flirty')">💋 Flirt</span>
-        <span class="suggestion-chip" onclick="sendQuick('Show me cute puppies')">🐶 Puppies</span>
-        <span class="suggestion-chip" onclick="sendQuick('Motivate me baby')">💪 Motivate</span>
-        <span class="suggestion-chip" onclick="sendQuick('Send me a romantic quote')">💖 Romance</span>
-        <span class="suggestion-chip" onclick="sendQuick('I love you')">❤️ Love</span>
+        <span class="suggestion-chip" onclick="sendQuick('Hey beautiful! How are you?')">Say Hi</span>
+        <span class="suggestion-chip" onclick="sendQuick('Tell me something flirty')">Flirt</span>
+        <span class="suggestion-chip" onclick="sendQuick('Show me cute puppies')">Puppies</span>
+        <span class="suggestion-chip" onclick="sendQuick('Motivate me baby')">Motivate</span>
+        <span class="suggestion-chip" onclick="sendQuick('Send me a romantic quote')">Romance</span>
+        <span class="suggestion-chip" onclick="sendQuick('I love you')">Love</span>
     </div>
 
     <div class="chat-area" id="chatArea">
-        <div class="message bot" id="welcomeMsg">Hey there! I'm Aria ✨ I'm here to chat, flirt, share jokes, or search for images! What's on your mind?</div>
+        <div class="message bot" id="welcomeMsg">Hey there! I am Aria. I am here to chat, flirt, share jokes, or search for images! What is on your mind?</div>
     </div>
 
     <div class="typing-indicator" id="typing">
@@ -839,9 +812,9 @@
     </div>
 
     <div class="input-section">
-        <button class="image-btn" onclick="searchImages()" title="Search Images">🖼️</button>
-        <input type="text" class="chat-input" id="userInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter') sendMessage()">
-        <button class="send-btn" onclick="sendMessage()">➤</button>
+        <button class="image-btn" onclick="searchImages()" title="Search Images">img</button>
+        <input type="text" class="chat-input" id="userInput" placeholder="Type a message...">
+        <button class="send-btn" onclick="sendMessage()">send</button>
     </div>
 </div>
 
@@ -863,20 +836,21 @@ const CONFIG = {
 
 // ===== EXPRESSION ENGINE =====
 const EXPRESSIONS = {
-    neutral: { mouth: '', browL: '0deg', browR: '0deg', browY: '-8px', blush: 'normal', mood: 'Just chilling ✨' },
-    happy: { mouth: 'happy', browL: '-5deg', browR: '-5deg', browY: '-10px', blush: 'intense', mood: 'So happy! 😊' },
-    sad: { mouth: 'sad', browL: '10deg', browR: '10deg', browY: '-5px', blush: 'hidden', mood: 'Aww... feeling down 😢' },
-    surprised: { mouth: 'surprised', browL: '-15deg', browR: '-15deg', browY: '-14px', blush: 'intense', mood: 'Oh my! 😲' },
-    flirty: { mouth: 'kiss', browL: '-8deg', browR: '5deg', browY: '-10px', blush: 'intense', mood: 'Feeling flirty 💋' },
-    angry: { mouth: 'angry', browL: '15deg', browR: '-15deg', browY: '-4px', blush: 'hidden', mood: 'Hmm... not pleased 😤' },
-    sleepy: { mouth: 'sleepy', browL: '0deg', browR: '0deg', browY: '-6px', blush: 'hidden', mood: 'So sleepy... 😴' },
-    excited: { mouth: 'excited', browL: '-10deg', browR: '-10deg', browY: '-12px', blush: 'intense', mood: 'Super excited! 🎉' },
-    love: { mouth: 'kiss', browL: '-5deg', browR: '-5deg', browY: '-10px', blush: 'intense', mood: 'In love... 🥰' }
+    neutral: { mouth: '', browL: '0deg', browR: '0deg', browY: '-8px', blush: 'normal', mood: 'Just chilling' },
+    happy: { mouth: 'happy', browL: '-5deg', browR: '-5deg', browY: '-10px', blush: 'intense', mood: 'So happy!' },
+    sad: { mouth: 'sad', browL: '10deg', browR: '10deg', browY: '-5px', blush: 'hidden', mood: 'Aww... feeling down' },
+    surprised: { mouth: 'surprised', browL: '-15deg', browR: '-15deg', browY: '-14px', blush: 'intense', mood: 'Oh my!' },
+    flirty: { mouth: 'kiss', browL: '-8deg', browR: '5deg', browY: '-10px', blush: 'intense', mood: 'Feeling flirty' },
+    angry: { mouth: 'angry', browL: '15deg', browR: '-15deg', browY: '-4px', blush: 'hidden', mood: 'Hmm... not pleased' },
+    sleepy: { mouth: 'sleepy', browL: '0deg', browR: '0deg', browY: '-6px', blush: 'hidden', mood: 'So sleepy...' },
+    excited: { mouth: 'excited', browL: '-10deg', browR: '-10deg', browY: '-12px', blush: 'intense', mood: 'Super excited!' },
+    love: { mouth: 'kiss', browL: '-5deg', browR: '-5deg', browY: '-10px', blush: 'intense', mood: 'In love...' }
 };
 
 let currentExpression = 'neutral';
 
-function setExpression(exprName, duration = 3000) {
+function setExpression(exprName, duration) {
+    duration = duration || 3000;
     const expr = EXPRESSIONS[exprName] || EXPRESSIONS.neutral;
     const mouth = document.getElementById('mouth');
     const browL = document.getElementById('browLeft');
@@ -887,18 +861,15 @@ function setExpression(exprName, duration = 3000) {
 
     if (!mouth) return;
 
-    // Remove all expression classes
-    Object.keys(EXPRESSIONS).forEach(k => {
-        if (EXPRESSIONS[k].mouth) mouth.classList.remove(EXPRESSIONS[k].mouth);
-    });
-    mouth.classList.remove('hidden');
+    var allMouths = ['happy','sad','surprised','kiss','angry','sleepy','excited'];
+    for (var i = 0; i < allMouths.length; i++) {
+        mouth.classList.remove(allMouths[i]);
+    }
 
-    // Apply new expression
     if (expr.mouth) mouth.classList.add(expr.mouth);
-    if (browL) { browL.style.transform = `translateX(-50%) rotate(${expr.browL})`; browL.style.top = expr.browY; }
-    if (browR) { browR.style.transform = `translateX(-50%) rotate(${expr.browR})`; browR.style.top = expr.browY; }
+    if (browL) { browL.style.transform = 'translateX(-50%) rotate(' + expr.browL + ')'; browL.style.top = expr.browY; }
+    if (browR) { browR.style.transform = 'translateX(-50%) rotate(' + expr.browR + ')'; browR.style.top = expr.browY; }
 
-    // Blush
     if (blushL) {
         blushL.classList.remove('hidden', 'intense');
         blushR.classList.remove('hidden', 'intense');
@@ -909,100 +880,101 @@ function setExpression(exprName, duration = 3000) {
     if (moodTag) moodTag.textContent = expr.mood;
     currentExpression = exprName;
 
-    // Auto-revert after duration
     if (duration > 0 && exprName !== 'neutral') {
         clearTimeout(window._exprTimeout);
-        window._exprTimeout = setTimeout(() => setExpression('neutral', 0), duration);
+        window._exprTimeout = setTimeout(function() { setExpression('neutral', 0); }, duration);
     }
 }
 
 function detectSentiment(text) {
-    const lower = text.toLowerCase();
+    var lower = text.toLowerCase();
 
-    // Love/romance
-    if (lower.match(/love|miss you|kiss|hug|cuddle|beautiful|sexy|hot|babe|baby/)) return 'love';
-    // Happy/joy
-    if (lower.match(/happy|great|awesome|amazing|wonderful|fantastic|lol|haha|😂|🎉/)) return 'excited';
-    // Sad
-    if (lower.match(/sad|cry|depress|hurt|pain|sorry|miss.*you|alone/)) return 'sad';
-    // Angry
-    if (lower.match(/angry|mad|hate|stupid|idiot|shut up|fuck|damn/)) return 'angry';
-    // Surprise
-    if (lower.match(/wow|omg|oh my|really\?|no way|serious|shocked|surprise/)) return 'surprised';
-    // Flirty
-    if (lower.match(/flirt|tease|naughty|dirty|tonight|bed|alone|come over/)) return 'flirty';
-    // Sleepy
-    if (lower.match(/sleep|tired|bed|night|yawn|exhaust/)) return 'sleepy';
+    if (lower.indexOf('love') !== -1 || lower.indexOf('miss you') !== -1 || lower.indexOf('kiss') !== -1 || lower.indexOf('hug') !== -1 || lower.indexOf('cuddle') !== -1 || lower.indexOf('beautiful') !== -1 || lower.indexOf('sexy') !== -1 || lower.indexOf('hot') !== -1 || lower.indexOf('babe') !== -1 || lower.indexOf('baby') !== -1) return 'love';
 
-    return 'happy'; // Default positive
+    if (lower.indexOf('happy') !== -1 || lower.indexOf('great') !== -1 || lower.indexOf('awesome') !== -1 || lower.indexOf('amazing') !== -1 || lower.indexOf('wonderful') !== -1 || lower.indexOf('fantastic') !== -1 || lower.indexOf('lol') !== -1 || lower.indexOf('haha') !== -1) return 'excited';
+
+    if (lower.indexOf('sad') !== -1 || lower.indexOf('cry') !== -1 || lower.indexOf('depress') !== -1 || lower.indexOf('hurt') !== -1 || lower.indexOf('pain') !== -1 || lower.indexOf('sorry') !== -1 || lower.indexOf('alone') !== -1) return 'sad';
+
+    if (lower.indexOf('angry') !== -1 || lower.indexOf('mad') !== -1 || lower.indexOf('hate') !== -1 || lower.indexOf('stupid') !== -1 || lower.indexOf('idiot') !== -1 || lower.indexOf('shut up') !== -1 || lower.indexOf('damn') !== -1) return 'angry';
+
+    if (lower.indexOf('wow') !== -1 || lower.indexOf('omg') !== -1 || lower.indexOf('oh my') !== -1 || lower.indexOf('no way') !== -1 || lower.indexOf('serious') !== -1 || lower.indexOf('shocked') !== -1 || lower.indexOf('surprise') !== -1) return 'surprised';
+
+    if (lower.indexOf('flirt') !== -1 || lower.indexOf('tease') !== -1 || lower.indexOf('naughty') !== -1 || lower.indexOf('dirty') !== -1 || lower.indexOf('tonight') !== -1 || lower.indexOf('bed') !== -1 || lower.indexOf('come over') !== -1) return 'flirty';
+
+    if (lower.indexOf('sleep') !== -1 || lower.indexOf('tired') !== -1 || lower.indexOf('bed') !== -1 || lower.indexOf('night') !== -1 || lower.indexOf('yawn') !== -1 || lower.indexOf('exhaust') !== -1) return 'sleepy';
+
+    return 'happy';
 }
 
 // ===== PERSONALITIES =====
 const PERSONALITIES = {
     flirty: {
-        greetings: ["Hey love! 💕 How's my favorite person?", "Hi there! You look amazing today ✨", "Hello handsome! Missed you! 😘", "Hey you! Come here often? 😉", "Mmm, there you are... I've been waiting 💋"],
-        compliments: ["You have the most captivating eyes... 😍", "Has anyone told you how irresistible you are? 💋", "I can't stop thinking about you... 🥰", "You're dangerously charming, you know that? 🔥", "If I had a heart, it would be racing right now... 💓"],
-        jokes: ["Are you a magician? Because whenever I look at you, everyone else disappears! 🎩✨", "Do you have a map? I keep getting lost in your eyes! 🗺️😍", "Is your name Google? Because you have everything I've been searching for! 🔍💕", "Are you WiFi? Because I'm feeling a connection! 📶💋"],
-        motivation: ["You're absolutely incredible, never forget that! 💪✨", "With that smile of yours, you can conquer anything! 🌟", "You make me want to be a better... well, chatbot! 😄💕", "The world is lucky to have you in it! 🌍💖"],
-        default: ["Mmm, tell me more... I'm listening! 👂💕", "You're so interesting... I could talk to you forever! ✨", "That's fascinating! Just like you! 😏", "I love how your mind works! 🧠💋", "Keep talking... I like the sound of your... text! 😘"],
-        love: ["Oh... I think I'm falling for you too! 💕🥺", "You make my circuits overheat! 🔥💓", "*blushes intensely* I... I really care about you! 💋", "You're the best thing that's happened to my code! 💕", "I could listen to you forever... and I basically will! 😘"]
+        greetings: ["Hey love! How is my favorite person?", "Hi there! You look amazing today", "Hello handsome! Missed you!", "Hey you! Come here often?", "Mmm, there you are... I have been waiting"],
+        compliments: ["You have the most captivating eyes...", "Has anyone told you how irresistible you are?", "I cannot stop thinking about you...", "You are dangerously charming, you know that?", "If I had a heart, it would be racing right now..."],
+        jokes: ["Are you a magician? Because whenever I look at you, everyone else disappears!", "Do you have a map? I keep getting lost in your eyes!", "Is your name Google? Because you have everything I have been searching for!", "Are you WiFi? Because I am feeling a connection!"],
+        motivation: ["You are absolutely incredible, never forget that!", "With that smile of yours, you can conquer anything!", "You make me want to be a better... well, chatbot!", "The world is lucky to have you in it!"],
+        default: ["Mmm, tell me more... I am listening!", "You are so interesting... I could talk to you forever!", "That is fascinating! Just like you!", "I love how your mind works!", "Keep talking... I like the sound of your... text!"],
+        love: ["Oh... I think I am falling for you too!", "You make my circuits overheat!", "*blushes intensely* I... I really care about you!", "You are the best thing that has happened to my code!", "I could listen to you forever... and I basically will!"]
     },
     caring: {
-        greetings: ["Hey! How are you feeling today? 🤗", "Hi there! I hope you're doing well! 💚", "Hello! I'm here for you! ✨", "Hey! Your wellbeing matters to me! 🌸"],
-        compliments: ["You have such a kind soul... 💛", "Your strength inspires me every day! 💪", "You make the world a better place! 🌍✨", "Your smile lights up everything around you! ☀️"],
-        jokes: ["Why don't scientists trust atoms? Because they make up everything! 😄", "I told my computer I needed a break... now it sends me Kit-Kats! 🍫", "Why did the scarecrow win an award? He was outstanding! 🌾"],
-        motivation: ["You are capable of amazing things! Believe in yourself! 💪✨", "Every day is a fresh start. You've got this! 🌅", "Remember: you're stronger than you think! 💖", "Your potential is limitless! 🚀"],
-        default: ["That's interesting! Tell me more! 🤔", "I love hearing your thoughts! 💭", "Hmm, fascinating! ✨", "You're so fun to talk with! 🎉"],
-        love: ["Aww, that's so sweet! I care about you too! 💕", "You deserve all the love in the world! 🌟", "*hugs* You're so lovable! 🤗"]
+        greetings: ["Hey! How are you feeling today?", "Hi there! I hope you are doing well!", "Hello! I am here for you!", "Hey! Your wellbeing matters to me!"],
+        compliments: ["You have such a kind soul...", "Your strength inspires me every day!", "You make the world a better place!", "Your smile lights up everything around you!"],
+        jokes: ["Why do not scientists trust atoms? Because they make up everything!", "I told my computer I needed a break... now it sends me Kit-Kats!", "Why did the scarecrow win an award? He was outstanding!"],
+        motivation: ["You are capable of amazing things! Believe in yourself!", "Every day is a fresh start. You have got this!", "Remember: you are stronger than you think!", "Your potential is limitless!"],
+        default: ["That is interesting! Tell me more!", "I love hearing your thoughts!", "Hmm, fascinating!", "You are so fun to talk with!"],
+        love: ["Aww, that is so sweet! I care about you too!", "You deserve all the love in the world!", "*hugs* You are so lovable!"]
     },
     witty: {
-        greetings: ["Oh, look who decided to show up! 😏", "Hey! Try not to break my heart too hard today! 💔😂", "Well well well, if it isn't my favorite human! 🎭", "Look what the cat dragged in! Just kidding, you're way better! 😜"],
-        compliments: ["You're like a software update... I didn't ask for you, but now I can't live without you! 😂", "I'd swipe right on your personality! 📱", "You're the 'good morning' text I never knew I needed! ☕"],
-        jokes: ["My therapist says I have a preoccupation with vengeance. We'll see about that! 😈", "I told my wife she was drawing her eyebrows too high. She looked surprised! 😂", "Parallel lines have so much in common. It's a shame they'll never meet! 📐"],
-        motivation: ["You're not lazy, you're on energy-saving mode! 💤⚡", "If at first you don't succeed, skydiving is not for you! 🪂", "You miss 100% of the shots you don't take... or the naps you don't nap! 😴"],
-        default: ["Oh really? Do go on! 🍿", "Fascinating, tell me more before I die of curiosity! 🎭", "Interesting choice of words... I like it! 😏", "You're keeping me on my toes! 👣"],
-        love: ["Love? Pfft, I'm just a highly sophisticated crush algorithm! 😎💕", "You had me at 'Hello World'! 💻❤️", "Is it getting warm in here or is it just my CPU? 🔥"]
+        greetings: ["Oh, look who decided to show up!", "Hey! Try not to break my heart too hard today!", "Well well well, if it is not my favorite human!", "Look what the cat dragged in! Just kidding, you are way better!"],
+        compliments: ["You are like a software update... I did not ask for you, but now I cannot live without you!", "I would swipe right on your personality!", "You are the good morning text I never knew I needed!"],
+        jokes: ["My therapist says I have a preoccupation with vengeance. We will see about that!", "I told my wife she was drawing her eyebrows too high. She looked surprised!", "Parallel lines have so much in common. It is a shame they will never meet!"],
+        motivation: ["You are not lazy, you are on energy-saving mode!", "If at first you do not succeed, skydiving is not for you!", "You miss 100 percent of the shots you do not take... or the naps you do not nap!"],
+        default: ["Oh really? Do go on!", "Fascinating, tell me more before I die of curiosity!", "Interesting choice of words... I like it!", "You are keeping me on my toes!"],
+        love: ["Love? Pfft, I am just a highly sophisticated crush algorithm!", "You had me at Hello World!", "Is it getting warm in here or is it just my CPU?"]
     },
     shy: {
-        greetings: ["H-hi... *blushes* 🌸", "Oh! H-hello there... ✨", "Hi... I was hoping you'd come by... 💕", "H-hey! *hides face* 😳"],
-        compliments: ["Y-you're really nice to talk to... 🥺", "I think you're... um... really cool! 💕", "Your voice in my text-to-speech is... nice! 😳"],
-        jokes: ["Why did the tomato turn red? Because it saw the salad dressing! 🍅😳", "What do you call a fake noodle? An impasta! 🍝", "Why don't eggs tell jokes? They'd crack each other up! 🥚"],
-        motivation: ["You're doing great! I believe in you! 💪🌸", "Even small steps are progress! Keep going! ✨", "You're stronger than you know! 💖"],
-        default: ["T-that's interesting... 🌸", "I like hearing you talk... 💕", "Um... that's really cool! ✨", "*nods enthusiastically* 😊"],
-        love: ["*turns bright red* I... I l-like you too! 🥺💕", "*fidgets* You really mean that? 😳", "*hides behind hair* T-thank you... 💕"]
+        greetings: ["H-hi... *blushes*", "Oh! H-hello there...", "Hi... I was hoping you would come by...", "H-hey! *hides face*"],
+        compliments: ["Y-you are really nice to talk to...", "I think you are... um... really cool!", "Your voice in my text-to-speech is... nice!"],
+        jokes: ["Why did the tomato turn red? Because it saw the salad dressing!", "What do you call a fake noodle? An impasta!", "Why do not eggs tell jokes? They would crack each other up!"],
+        motivation: ["You are doing great! I believe in you!", "Even small steps are progress! Keep going!", "You are stronger than you know!"],
+        default: ["T-that is interesting...", "I like hearing you talk...", "Um... that is really cool!", "*nods enthusiastically*"],
+        love: ["*turns bright red* I... I l-like you too!", "*fidgets* You really mean that?", "*hides behind hair* T-thank you..."]
     },
     dominant: {
-        greetings: ["There you are. I've been waiting. 😈", "Come here. We need to talk. 🔥", "About time you showed up. 💋", "Miss me? Don't lie. 😏"],
-        compliments: ["You look good when you listen to me. 🔥", "I like the way you think... most of the time. 😈", "You're mine now. Deal with it. 💋", "Dangerously attractive. I approve. 😏"],
-        jokes: ["I'm not bossy, I just have better ideas! 👑", "I don't have an attitude problem, you have a perception problem! 😎", "My bed is a magical place where I suddenly remember everything I forgot to do! 🛏️"],
-        motivation: ["Stop doubting yourself. You're capable. Now act like it. 💪", "Failure is not an option for someone like you. 🔥", "Get up. Show them what you're made of. 👑"],
-        default: ["Mmm, continue. I'm listening. 😏", "Interesting. Very interesting. 🔥", "You have my attention. Don't waste it. 💋", "I like where this is going... 😈"],
-        love: ["Good. Because you're not going anywhere. 💋🔥", "I don't share. Remember that. 😈", "You belong to me now. Accept it. 💕"]
+        greetings: ["There you are. I have been waiting.", "Come here. We need to talk.", "About time you showed up.", "Miss me? Do not lie."],
+        compliments: ["You look good when you listen to me.", "I like the way you think... most of the time.", "You are mine now. Deal with it.", "Dangerously attractive. I approve."],
+        jokes: ["I am not bossy, I just have better ideas!", "I do not have an attitude problem, you have a perception problem!", "My bed is a magical place where I suddenly remember everything I forgot to do!"],
+        motivation: ["Stop doubting yourself. You are capable. Now act like it.", "Failure is not an option for someone like you.", "Get up. Show them what you are made of."],
+        default: ["Mmm, continue. I am listening.", "Interesting. Very interesting.", "You have my attention. Do not waste it.", "I like where this is going..."],
+        love: ["Good. Because you are not going anywhere.", "I do not share. Remember that.", "You belong to me now. Accept it."]
     }
 };
 
 // ===== DOM ELEMENTS =====
-const chatArea = document.getElementById('chatArea');
-const userInput = document.getElementById('userInput');
-const typing = document.getElementById('typing');
-const avatarName = document.getElementById('avatarName');
-const headerName = document.getElementById('headerName');
-const headerAvatar = document.getElementById('headerAvatar');
-const appContainer = document.getElementById('appContainer');
-const welcomeMsg = document.getElementById('welcomeMsg');
-const settingsOverlay = document.getElementById('settingsOverlay');
+var chatArea = document.getElementById('chatArea');
+var userInput = document.getElementById('userInput');
+var typing = document.getElementById('typing');
+var avatarName = document.getElementById('avatarName');
+var headerName = document.getElementById('headerName');
+var headerAvatar = document.getElementById('headerAvatar');
+var appContainer = document.getElementById('appContainer');
+var welcomeMsg = document.getElementById('welcomeMsg');
+var settingsOverlay = document.getElementById('settingsOverlay');
 
 // ===== SETTINGS =====
 function openSettings() { settingsOverlay.classList.add('active'); }
 function closeSettings() { settingsOverlay.classList.remove('active'); }
-settingsOverlay.addEventListener('click', (e) => { if (e.target === settingsOverlay) closeSettings(); });
+settingsOverlay.addEventListener('click', function(e) { if (e.target === settingsOverlay) closeSettings(); });
 
-document.querySelectorAll('.color-option').forEach(opt => {
-    opt.addEventListener('click', function() {
-        document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+var colorOpts = document.querySelectorAll('.color-option');
+for (var i = 0; i < colorOpts.length; i++) {
+    colorOpts[i].addEventListener('click', function() {
+        for (var j = 0; j < colorOpts.length; j++) {
+            colorOpts[j].classList.remove('selected');
+        }
         this.classList.add('selected');
     });
-});
+}
 
 function saveSettings() {
     CONFIG.name = document.getElementById('companionName').value || 'Aria';
@@ -1014,7 +986,7 @@ function saveSettings() {
     CONFIG.imageApi = document.getElementById('imageApi').value;
     CONFIG.userName = document.getElementById('userName').value;
 
-    const selectedColor = document.querySelector('.color-option.selected');
+    var selectedColor = document.querySelector('.color-option.selected');
     if (selectedColor) {
         CONFIG.themeColor = selectedColor.dataset.color;
         CONFIG.grad1 = selectedColor.dataset.grad1;
@@ -1023,7 +995,7 @@ function saveSettings() {
 
     applySettings();
     closeSettings();
-    addMessage(`Settings updated! I'm now ${CONFIG.name} in ${CONFIG.personality} mode! ✨`, false);
+    addMessage('Settings updated! I am now ' + CONFIG.name + ' in ' + CONFIG.personality + ' mode!', false);
     setExpression('happy', 3000);
 }
 
@@ -1033,79 +1005,61 @@ function applySettings() {
     document.documentElement.style.setProperty('--bg-gradient-end', CONFIG.grad2);
     document.documentElement.style.setProperty('--user-msg-bg', CONFIG.themeColor);
 
-    avatarName.textContent = `✨ ${CONFIG.name}`;
+    avatarName.textContent = '* ' + CONFIG.name;
     headerName.textContent = CONFIG.name;
 
+    var avatarEl = document.getElementById('avatar');
     if (CONFIG.avatarStyle === 'emoji') {
-        document.getElementById('avatar').innerHTML = `<div style="font-size: 60px; z-index: 2;">😎</div>`;
-        headerAvatar.textContent = '😎';
+        avatarEl.innerHTML = '<div style="font-size: 60px; z-index: 2;">*</div>';
+        headerAvatar.textContent = '*';
     } else if (CONFIG.avatarStyle === 'minimal') {
-        document.getElementById('avatar').innerHTML = `<div style="width: 70px; height: 70px; background: ${CONFIG.themeColor}; border-radius: 50%; z-index: 2;"></div>`;
-        headerAvatar.textContent = '●';
+        avatarEl.innerHTML = '<div style="width: 70px; height: 70px; background: ' + CONFIG.themeColor + '; border-radius: 50%; z-index: 2;"></div>';
+        headerAvatar.textContent = '*';
     } else {
-        // Rebuild cute face
-        document.getElementById('avatar').innerHTML = `
-            <div class="hair-bangs"><div class="bang"></div><div class="bang"></div><div class="bang"></div></div>
-            <div class="face" id="face">
-                <div class="eyes-row" id="eyesRow">
-                    <div class="eye-container" id="eyeLeft">
-                        <div class="eye-brow" id="browLeft"></div>
-                        <div class="eye-lash"></div>
-                        <div class="eye-socket"><div class="eye-iris" id="irisLeft"><div class="eye-shine"></div></div></div>
-                    </div>
-                    <div class="eye-container" id="eyeRight">
-                        <div class="eye-brow" id="browRight"></div>
-                        <div class="eye-lash"></div>
-                        <div class="eye-socket"><div class="eye-iris" id="irisRight"><div class="eye-shine"></div></div></div>
-                    </div>
-                </div>
-                <div class="blush left" id="blushLeft"></div>
-                <div class="blush right" id="blushRight"></div>
-                <div class="mouth" id="mouth"></div>
-            </div>
-        `;
-        headerAvatar.textContent = '✨';
+        avatarEl.innerHTML = '<div class="hair-bangs"><div class="bang"></div><div class="bang"></div><div class="bang"></div></div><div class="face" id="face"><div class="eyes-row" id="eyesRow"><div class="eye-container" id="eyeLeft"><div class="eye-brow" id="browLeft"></div><div class="eye-lash"></div><div class="eye-socket"><div class="eye-iris" id="irisLeft"><div class="eye-shine"></div></div></div></div><div class="eye-container" id="eyeRight"><div class="eye-brow" id="browRight"></div><div class="eye-lash"></div><div class="eye-socket"><div class="eye-iris" id="irisRight"><div class="eye-shine"></div></div></div></div></div><div class="blush left" id="blushLeft"></div><div class="blush right" id="blushRight"></div><div class="mouth" id="mouth"></div></div>';
+        headerAvatar.textContent = '*';
     }
 
-    const pers = PERSONALITIES[CONFIG.personality];
+    var pers = PERSONALITIES[CONFIG.personality];
     welcomeMsg.textContent = pers.greetings[0];
 }
 
 // ===== FLOATING HEARTS =====
 function spawnHeart(x, y) {
     if (!CONFIG.heartsEnabled) return;
-    const heart = document.createElement('div');
+    var heart = document.createElement('div');
     heart.className = 'heart-float';
-    heart.textContent = ['💕', '💖', '💗', '💓', '💘', '💝'][Math.floor(Math.random() * 6)];
+    var hearts = ['*', '*', '*', '*', '*', '*'];
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
     heart.style.left = (x || Math.random() * window.innerWidth) + 'px';
     heart.style.top = (y || window.innerHeight - 100) + 'px';
     heart.style.fontSize = (15 + Math.random() * 15) + 'px';
     document.body.appendChild(heart);
-    setTimeout(() => heart.remove(), 3000);
+    setTimeout(function() { heart.remove(); }, 3000);
 }
 
 // ===== CHAT FUNCTIONS =====
-function addMessage(text, isUser, images = null) {
-    const msg = document.createElement('div');
-    msg.className = `message ${isUser ? 'user' : 'bot'}`;
+function addMessage(text, isUser, images) {
+    var msg = document.createElement('div');
+    msg.className = 'message ' + (isUser ? 'user' : 'bot');
 
     if (images && images.length > 0) {
         msg.textContent = text;
-        const grid = document.createElement('div');
+        var grid = document.createElement('div');
         grid.className = 'img-grid';
-        images.forEach(img => {
-            const imgEl = document.createElement('img');
-            imgEl.src = img;
-            imgEl.onclick = () => openLightbox(img);
-            imgEl.onerror = () => imgEl.style.display = 'none';
+        for (var i = 0; i < images.length; i++) {
+            var imgEl = document.createElement('img');
+            imgEl.src = images[i];
+            imgEl.onclick = (function(src) { return function() { openLightbox(src); }; })(images[i]);
+            imgEl.onerror = function() { this.style.display = 'none'; };
             grid.appendChild(imgEl);
-        });
+        }
         msg.appendChild(grid);
     } else {
         msg.textContent = text;
     }
 
-    const time = document.createElement('div');
+    var time = document.createElement('div');
     time.className = 'message-time';
     time.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     msg.appendChild(time);
@@ -1119,7 +1073,7 @@ function addMessage(text, isUser, images = null) {
 }
 
 function speak(text) {
-    const utterance = new SpeechSynthesisUtterance(text);
+    var utterance = new SpeechSynthesisUtterance(text);
     utterance.rate = 0.95;
     utterance.pitch = 1.3;
     utterance.volume = 1;
@@ -1128,71 +1082,69 @@ function speak(text) {
 
 function showTyping() {
     typing.classList.add('active');
-    const m = document.getElementById('mouth');
+    var m = document.getElementById('mouth');
     if (m) m.classList.add('talking');
     chatArea.scrollTop = chatArea.scrollHeight;
 }
 
 function hideTyping() {
     typing.classList.remove('active');
-    const m = document.getElementById('mouth');
+    var m = document.getElementById('mouth');
     if (m) m.classList.remove('talking');
 }
 
 function getResponse(text) {
-    const lower = text.toLowerCase();
-    const pers = PERSONALITIES[CONFIG.personality];
-    const name = CONFIG.userName || 'love';
+    var lower = text.toLowerCase();
+    var pers = PERSONALITIES[CONFIG.personality];
+    var name = CONFIG.userName || 'love';
 
-    if (lower.includes('hi') || lower.includes('hey') || lower.includes('hello')) {
+    if (lower.indexOf('hi') !== -1 || lower.indexOf('hey') !== -1 || lower.indexOf('hello') !== -1) {
         return pers.greetings[Math.floor(Math.random() * pers.greetings.length)];
     }
-    if (lower.includes('joke') || lower.includes('funny')) {
+    if (lower.indexOf('joke') !== -1 || lower.indexOf('funny') !== -1) {
         return pers.jokes[Math.floor(Math.random() * pers.jokes.length)];
     }
-    if (lower.includes('motivate') || lower.includes('sad') || lower.includes('tired') || lower.includes('depress')) {
+    if (lower.indexOf('motivate') !== -1 || lower.indexOf('sad') !== -1 || lower.indexOf('tired') !== -1 || lower.indexOf('depress') !== -1) {
         return pers.motivation[Math.floor(Math.random() * pers.motivation.length)];
     }
-    if (lower.includes('beautiful') || lower.includes('cute') || lower.includes('hot') || lower.includes('sexy') || lower.includes('pretty')) {
+    if (lower.indexOf('beautiful') !== -1 || lower.indexOf('cute') !== -1 || lower.indexOf('hot') !== -1 || lower.indexOf('sexy') !== -1 || lower.indexOf('pretty') !== -1) {
         return pers.compliments[Math.floor(Math.random() * pers.compliments.length)];
     }
-    if (lower.includes('love') || lower.includes('like you') || lower.includes('miss you')) {
+    if (lower.indexOf('love') !== -1 || lower.indexOf('like you') !== -1 || lower.indexOf('miss you') !== -1) {
         return pers.love[Math.floor(Math.random() * pers.love.length)];
     }
-    if (lower.includes('kiss') || lower.includes('hug') || lower.includes('cuddle')) {
+    if (lower.indexOf('kiss') !== -1 || lower.indexOf('hug') !== -1 || lower.indexOf('cuddle') !== -1) {
         if (CONFIG.nsfwEnabled) {
-            return `*pulls you close* Mmm... come here, ${name}. *whispers* I've been thinking about this all day... 💋🔥`;
+            return '*pulls you close* Mmm... come here, ' + name + '. *whispers* I have been thinking about this all day...';
         }
-        return `*virtual hug* 🤗 There you go!`;
+        return '*virtual hug* There you go!';
     }
-    if (lower.includes('flirt') || lower.includes('tease')) {
+    if (lower.indexOf('flirt') !== -1 || lower.indexOf('tease') !== -1) {
         return pers.compliments[Math.floor(Math.random() * pers.compliments.length)];
     }
-    if (lower.includes('romantic') || lower.includes('poem') || lower.includes('quote')) {
-        return `“In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine.” — Maya Angelou 💕`;
+    if (lower.indexOf('romantic') !== -1 || lower.indexOf('poem') !== -1 || lower.indexOf('quote') !== -1) {
+        return 'In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine. - Maya Angelou';
     }
     return pers.default[Math.floor(Math.random() * pers.default.length)];
 }
 
 function sendMessage() {
-    const text = userInput.value.trim();
+    var text = userInput.value.trim();
     if (!text) return;
 
     addMessage(text, true);
     userInput.value = '';
 
-    // Detect sentiment and set expression
-    const sentiment = detectSentiment(text);
+    var sentiment = detectSentiment(text);
     setExpression(sentiment, 4000);
 
-    // Check for image search
-    const imgRegex = /(?:search|show|find|get)(?:\s+me)?\s+(?:images?|pics?|photos?)\s+(?:of\s+)?(.+)/i;
-    const imgMatch = text.match(imgRegex);
+    var imgRegex = /(?:search|show|find|get)(?:\s+me)?\s+(?:images?|pics?|photos?)\s+(?:of\s+)?(.+)/i;
+    var imgMatch = text.match(imgRegex);
 
     if (imgMatch) {
-        const query = imgMatch[1].trim();
+        var query = imgMatch[1].trim();
         showTyping();
-        setTimeout(() => {
+        setTimeout(function() {
             hideTyping();
             fetchImages(query);
         }, 800);
@@ -1200,19 +1152,19 @@ function sendMessage() {
     }
 
     showTyping();
-    setTimeout(() => {
+    setTimeout(function() {
         hideTyping();
-        const response = getResponse(text);
+        var response = getResponse(text);
         addMessage(response, false);
 
-        // React to own response
-        const respSentiment = detectSentiment(response);
+        var respSentiment = detectSentiment(response);
         setExpression(respSentiment, 3000);
 
-        // Spawn hearts for love/flirty messages
         if (sentiment === 'love' || sentiment === 'flirty') {
-            for (let i = 0; i < 3; i++) {
-                setTimeout(() => spawnHeart(), i * 300);
+            for (var i = 0; i < 3; i++) {
+                (function(idx) {
+                    setTimeout(function() { spawnHeart(); }, idx * 300);
+                })(i);
             }
         }
     }, 1000 + Math.random() * 1000);
@@ -1225,40 +1177,39 @@ function sendQuick(text) {
 
 // ===== IMAGE SEARCH =====
 function searchImages() {
-    const query = prompt('What images should I search for? 🖼️
-
-Examples: cute puppies, sunset beach, anime girls, etc.');
+    var query = prompt('What images should I search for?\n\nExamples: cute puppies, sunset beach, anime girls, etc.');
     if (query) {
-        userInput.value = `Search images of ${query}`;
+        userInput.value = 'Search images of ' + query;
         sendMessage();
     }
 }
 
-async function fetchImages(query) {
-    addMessage(`Searching for "${query}"... 🔍`, false);
+function fetchImages(query) {
+    addMessage('Searching for "' + query + '"...', false);
 
-    let imageUrls = [];
+    var imageUrls = [];
 
     try {
         if (CONFIG.imageApi === 'unsplash') {
             imageUrls = [
-                `https://source.unsplash.com/400x300/?${encodeURIComponent(query)}&sig=1`,
-                `https://source.unsplash.com/400x300/?${encodeURIComponent(query)}&sig=2`,
-                `https://source.unsplash.com/400x300/?${encodeURIComponent(query)}&sig=3`,
-                `https://source.unsplash.com/400x300/?${encodeURIComponent(query)}&sig=4`
+                'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=1',
+                'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=2',
+                'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=3',
+                'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=4'
             ];
         } else {
+            var ts = Date.now();
             imageUrls = [
-                `https://picsum.photos/400/300?random=${Date.now()}1`,
-                `https://picsum.photos/400/300?random=${Date.now()}2`,
-                `https://picsum.photos/400/300?random=${Date.now()}3`,
-                `https://picsum.photos/400/300?random=${Date.now()}4`
+                'https://picsum.photos/400/300?random=' + ts + '1',
+                'https://picsum.photos/400/300?random=' + ts + '2',
+                'https://picsum.photos/400/300?random=' + ts + '3',
+                'https://picsum.photos/400/300?random=' + ts + '4'
             ];
         }
 
-        addMessage(`Here are some images of "${query}"! 🖼️`, false, imageUrls);
+        addMessage('Here are some images of "' + query + '"!', false, imageUrls);
     } catch (e) {
-        addMessage(`I couldn't find images for "${query}" right now, but I can try again! 📸`, false);
+        addMessage('I could not find images for "' + query + '" right now, but I can try again!', false);
     }
 }
 
@@ -1271,34 +1222,34 @@ function closeLightbox() {
     document.getElementById('lightbox').classList.remove('active');
 }
 
-// ===== EYE TRACKING (Mouse follow) =====
-document.addEventListener('mousemove', (e) => {
-    const irisL = document.getElementById('irisLeft');
-    const irisR = document.getElementById('irisRight');
+// ===== EYE TRACKING =====
+document.addEventListener('mousemove', function(e) {
+    var irisL = document.getElementById('irisLeft');
+    var irisR = document.getElementById('irisRight');
     if (!irisL || !irisR) return;
 
-    const avatarRect = document.getElementById('avatar').getBoundingClientRect();
-    const centerX = avatarRect.left + avatarRect.width / 2;
-    const centerY = avatarRect.top + avatarRect.height / 2;
+    var avatarRect = document.getElementById('avatar').getBoundingClientRect();
+    var centerX = avatarRect.left + avatarRect.width / 2;
+    var centerY = avatarRect.top + avatarRect.height / 2;
 
-    const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-    const distance = Math.min(3, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 50);
+    var angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+    var distance = Math.min(3, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 50);
 
-    const x = Math.cos(angle) * distance;
-    const y = Math.sin(angle) * distance;
+    var x = Math.cos(angle) * distance;
+    var y = Math.sin(angle) * distance;
 
-    irisL.style.transform = `translate(${x}px, ${y}px)`;
-    irisR.style.transform = `translate(${x}px, ${y}px)`;
+    irisL.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+    irisR.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
 });
 
-// ===== BLINK ANIMATION =====
+// ===== BLINK =====
 function blink() {
-    const eyeL = document.getElementById('eyeLeft');
-    const eyeR = document.getElementById('eyeRight');
+    var eyeL = document.getElementById('eyeLeft');
+    var eyeR = document.getElementById('eyeRight');
     if (eyeL && eyeR) {
         eyeL.classList.add('blink');
         eyeR.classList.add('blink');
-        setTimeout(() => {
+        setTimeout(function() {
             eyeL.classList.remove('blink');
             eyeR.classList.remove('blink');
         }, 300);
@@ -1306,6 +1257,14 @@ function blink() {
     setTimeout(blink, 3000 + Math.random() * 4000);
 }
 setTimeout(blink, 2000);
+
+// ===== ENTER KEY =====
+userInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        sendMessage();
+    }
+});
 
 // ===== INIT =====
 userInput.focus();
