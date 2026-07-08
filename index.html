@@ -211,11 +211,12 @@
     <div class="loading-avatar">W</div>
     <div class="loading-title">Waking up your companion...</div>
     <div class="loading-subtitle" id="loadingSubtitle">
-        Downloading AI brain (one-time, ~500MB)<br>
+        Downloading AI brain (one-time, ~400MB)<br>
         She will remember your conversations forever
     </div>
     <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
     <div class="progress-text" id="progressText">0%</div>
+    <div class="progress-text" id="statusText" style="margin-top:8px;font-size:11px;opacity:0.6;"></div>
     <button class="skip-btn" id="skipBtn" onclick="skipAI()">Use Simple Mode (No Download)</button>
 </div>
 
@@ -341,7 +342,7 @@
 </div>
 
 <script type="module">
-// ===== IMPORT TRANSFORMERS.JS v3 =====
+// ===== IMPORT TRANSFORMERS.JS =====
 import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1/dist/transformers.min.js';
 
 env.allowLocalModels = false;
@@ -367,8 +368,99 @@ let generator = null;
 let isGenerating = false;
 let modelLoaded = false;
 
-// Using SmolLM2-360M - proven working in browser, smaller and faster
-const MODEL_ID = 'HuggingFaceTB/SmolLM2-360M-Instruct';
+// ===== DOM =====
+const chatArea = document.getElementById('chatArea');
+const userInput = document.getElementById('userInput');
+const typing = document.getElementById('typing');
+const sendBtn = document.getElementById('sendBtn');
+const loadingScreen = document.getElementById('loadingScreen');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const statusText = document.getElementById('statusText');
+const settingsOverlay = document.getElementById('settingsOverlay');
+
+// ===== LOADING SCREEN CONTROL =====
+function hideLoading() {
+    loadingScreen.classList.add('hidden');
+    setTimeout(function() { loadingScreen.style.display = 'none'; }, 800);
+}
+
+function updateProgress(pct, status) {
+    progressBar.style.width = pct + '%';
+    progressText.textContent = pct + '%';
+    if (status) statusText.textContent = status;
+}
+
+// Force hide after 3 minutes no matter what
+setTimeout(function() {
+    if (loadingScreen.style.display !== 'none') {
+        console.log('Force hiding loading screen after timeout');
+        CONFIG.aiMode = false;
+        updateAiBadge();
+        hideLoading();
+        addMessage('AI mode timed out. I am running in simple mode now. You can try enabling AI again in settings.', false);
+    }
+}, 180000);
+
+window.skipAI = function() {
+    CONFIG.aiMode = false;
+    updateAiBadge();
+    hideLoading();
+};
+
+// ===== AI LOADING =====
+async function loadAI() {
+    if (!CONFIG.aiMode) {
+        hideLoading();
+        return;
+    }
+
+    try {
+        updateProgress(5, 'Connecting to Hugging Face...');
+
+        // Use a smaller, faster model that is proven to work
+        const MODEL_ID = 'HuggingFaceTB/SmolLM2-135M-Instruct';
+
+        updateProgress(10, 'Loading tokenizer...');
+
+        generator = await pipeline('text-generation', MODEL_ID, {
+            dtype: 'q8',
+            device: 'wasm',
+            progress_callback: (data) => {
+                console.log('Progress:', data);
+                if (data.status === 'progress') {
+                    const pct = Math.min(95, Math.round(data.progress));
+                    updateProgress(pct, 'Downloading model files... ' + Math.round(data.loaded / 1024 / 1024) + 'MB');
+                } else if (data.status === 'done') {
+                    updateProgress(95, 'Initializing model...');
+                } else if (data.status === 'initiate') {
+                    updateProgress(10, 'Starting download...');
+                }
+            }
+        });
+
+        updateProgress(100, 'Ready!');
+        modelLoaded = true;
+
+        setTimeout(function() {
+            hideLoading();
+            addMessage('I am fully awake now! My AI brain is ready. Ask me anything, love.', false);
+            setExpression('happy', 4000);
+        }, 500);
+
+    } catch (e) {
+        console.error('AI load failed:', e);
+        updateProgress(0, 'Error: ' + e.message);
+        statusText.textContent = 'Failed to load AI. Switching to simple mode...';
+
+        setTimeout(function() {
+            CONFIG.aiMode = false;
+            updateAiBadge();
+            hideLoading();
+            addMessage('AI brain could not load (maybe your browser blocked it?). I am in simple mode now. You can try again in settings.', false);
+        }, 3000);
+    }
+}
 
 // ===== EXPRESSIONS =====
 const EXPRESSIONS = {
@@ -436,67 +528,6 @@ function getFallbackResponse(text) {
     return FALLBACK.default[Math.floor(Math.random() * FALLBACK.default.length)];
 }
 
-// ===== DOM =====
-const chatArea = document.getElementById('chatArea');
-const userInput = document.getElementById('userInput');
-const typing = document.getElementById('typing');
-const sendBtn = document.getElementById('sendBtn');
-const loadingScreen = document.getElementById('loadingScreen');
-const progressBar = document.getElementById('progressBar');
-const progressText = document.getElementById('progressText');
-const loadingSubtitle = document.getElementById('loadingSubtitle');
-const settingsOverlay = document.getElementById('settingsOverlay');
-
-// ===== AI LOADING =====
-async function loadAI() {
-    if (!CONFIG.aiMode) {
-        hideLoading();
-        return;
-    }
-    try {
-        loadingSubtitle.innerHTML = 'Downloading AI brain (one-time, ~400MB)<br>She will remember your conversations forever';
-
-        generator = await pipeline('text-generation', MODEL_ID, {
-            dtype: 'q8',
-            device: 'wasm',
-            progress_callback: (data) => {
-                if (data.status === 'progress') {
-                    const pct = Math.round(data.progress);
-                    progressBar.style.width = pct + '%';
-                    progressText.textContent = pct + '%';
-                } else if (data.status === 'done') {
-                    progressBar.style.width = '100%';
-                    progressText.textContent = '100%';
-                }
-            }
-        });
-
-        modelLoaded = true;
-        hideLoading();
-        addMessage('I am fully awake now! My AI brain is ready. Ask me anything, love.', false);
-        setExpression('happy', 4000);
-    } catch (e) {
-        console.error('AI load failed:', e);
-        loadingSubtitle.innerHTML = 'AI brain failed to load.<br>Switching to Simple Mode.';
-        setTimeout(function() {
-            CONFIG.aiMode = false;
-            updateAiBadge();
-            hideLoading();
-        }, 2000);
-    }
-}
-
-function hideLoading() {
-    loadingScreen.classList.add('hidden');
-    setTimeout(function() { loadingScreen.style.display = 'none'; }, 800);
-}
-
-window.skipAI = function() {
-    CONFIG.aiMode = false;
-    updateAiBadge();
-    hideLoading();
-};
-
 // ===== CHAT FUNCTIONS =====
 function addMessage(text, isUser, images) {
     const msg = document.createElement('div');
@@ -544,7 +575,7 @@ function hideTyping() {
     sendBtn.disabled = false;
 }
 
-// ===== AI GENERATION - CORRECT FORMAT =====
+// ===== AI GENERATION =====
 async function generateAIResponse(userText) {
     if (!generator || !CONFIG.aiMode || !modelLoaded) {
         return getFallbackResponse(userText);
@@ -569,7 +600,8 @@ async function generateAIResponse(userText) {
     messages.push({ role: 'user', content: userText });
 
     try {
-        // Use the messages API with return_full_text: false
+        console.log('Sending to AI:', messages);
+
         const output = await generator(messages, {
             max_new_tokens: 150,
             temperature: 0.8,
@@ -578,30 +610,28 @@ async function generateAIResponse(userText) {
             return_full_text: false
         });
 
-        // Extract response - v3 API returns messages array
+        console.log('AI output:', output);
+
+        // Extract response
         let response = '';
         if (output && output[0]) {
-            if (output[0].generated_text) {
-                // If it's a string
-                if (typeof output[0].generated_text === 'string') {
-                    response = output[0].generated_text;
-                } else if (Array.isArray(output[0].generated_text)) {
-                    // If it's an array of messages, get the last assistant message
-                    const msgs = output[0].generated_text;
-                    for (let i = msgs.length - 1; i >= 0; i--) {
-                        if (msgs[i].role === 'assistant') {
-                            response = msgs[i].content;
-                            break;
-                        }
+            if (typeof output[0].generated_text === 'string') {
+                response = output[0].generated_text;
+            } else if (Array.isArray(output[0].generated_text)) {
+                const msgs = output[0].generated_text;
+                for (let i = msgs.length - 1; i >= 0; i--) {
+                    if (msgs[i].role === 'assistant') {
+                        response = msgs[i].content;
+                        break;
                     }
                 }
             }
         }
 
-        // Clean up any remaining tags
         response = response.replace(/<\|im_start\|>/g, '').replace(/<\|im_end\|>/g, '').replace(/<\|.*\|>/g, '').trim();
 
         if (!response || response.length < 3) {
+            console.log('Empty response, using fallback');
             return getFallbackResponse(userText);
         }
         return response;
@@ -799,7 +829,9 @@ userInput.addEventListener('keydown', function(e) {
 // ===== INIT =====
 userInput.focus();
 setExpression('happy', 3000);
-loadAI();
+
+// Start loading AI after a short delay to let UI render
+setTimeout(loadAI, 500);
 </script>
 </body>
 </html>
