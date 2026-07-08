@@ -5,55 +5,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#ff6b8a">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Companion Chat</title>
+    <title>AI Companion</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #ff6b8a;
             --bg-gradient-start: #667eea;
             --bg-gradient-end: #764ba2;
-            --chat-bg: rgba(255,255,255,0.15);
-            --bot-msg-bg: white;
-            --bot-msg-text: #333;
-            --user-msg-bg: #ff6b8a;
-            --user-msg-text: white;
             --glass: rgba(255,255,255,0.15);
         }
-
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
         body {
             font-family: 'Nunito', 'Quicksand', sans-serif;
-            height: 100vh;
-            height: 100dvh;
+            height: 100vh; height: 100dvh;
             overflow: hidden;
             background: #1a1a2e;
             touch-action: manipulation;
         }
 
-        .settings-overlay {
+        /* ===== LOADING SCREEN ===== */
+        .loading-screen {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(8px);
-            z-index: 1000;
-            display: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            color: white;
+            transition: opacity 0.8s ease;
+        }
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .loading-avatar {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffe4e9, #ffc4d6);
+            border: 4px solid white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 50px;
+            animation: breathe 2s ease-in-out infinite;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .loading-title {
+            font-size: 24px; font-weight: 700;
+            margin-bottom: 8px;
+            font-family: 'Quicksand', sans-serif;
+        }
+        .loading-subtitle {
+            font-size: 14px; opacity: 0.8;
+            margin-bottom: 24px;
+            text-align: center;
+            padding: 0 30px;
+        }
+        .progress-bar-bg {
+            width: 260px; height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .progress-bar-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #ff6b8a, #ffd93d);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            font-size: 12px; opacity: 0.7;
+        }
+        .skip-btn {
+            margin-top: 20px;
+            padding: 10px 24px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 20px;
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .skip-btn:hover { background: rgba(255,255,255,0.3); }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* ===== SETTINGS ===== */
+        .settings-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            z-index: 1000; display: none; align-items: center; justify-content: center;
             padding: 20px;
         }
         .settings-overlay.active { display: flex; }
-
         .settings-panel {
-            background: #2d2d44;
-            border-radius: 20px;
-            width: 100%;
-            max-width: 400px;
-            max-height: 85vh;
-            overflow-y: auto;
-            padding: 24px;
-            color: white;
+            background: #2d2d44; border-radius: 20px; width: 100%; max-width: 400px;
+            max-height: 85vh; overflow-y: auto; padding: 24px; color: white;
             animation: slideUp 0.3s ease-out;
         }
         @keyframes slideUp {
@@ -63,688 +115,212 @@
         .settings-panel h2 { margin-bottom: 20px; font-size: 22px; }
         .setting-group { margin-bottom: 20px; }
         .setting-group label { display: block; font-size: 13px; color: #aaa; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
-        .setting-group input, .setting-group select {
-            width: 100%;
-            padding: 12px 16px;
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 12px;
-            background: rgba(255,255,255,0.1);
-            color: white;
-            font-size: 15px;
-            font-family: 'Nunito', sans-serif;
-            outline: none;
+        .setting-group input, .setting-group select, .setting-group textarea {
+            width: 100%; padding: 12px 16px; border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px; background: rgba(255,255,255,0.1); color: white;
+            font-size: 15px; font-family: 'Nunito', sans-serif; outline: none;
         }
-        .setting-group input::placeholder { color: rgba(255,255,255,0.4); }
-        .setting-group input:focus { border-color: var(--primary); }
+        .setting-group textarea { min-height: 80px; resize: vertical; }
+        .setting-group input::placeholder, .setting-group textarea::placeholder { color: rgba(255,255,255,0.4); }
         .color-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-        .color-option {
-            width: 36px; height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            border: 3px solid transparent;
-            transition: transform 0.2s;
-        }
+        .color-option { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: transform 0.2s; }
         .color-option:hover { transform: scale(1.15); }
         .color-option.selected { border-color: white; box-shadow: 0 0 0 2px rgba(255,255,255,0.3); }
-
-        .toggle-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .toggle-switch {
-            width: 50px; height: 28px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 14px;
-            position: relative;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .toggle-switch { width: 50px; height: 28px; background: rgba(255,255,255,0.2); border-radius: 14px; position: relative; cursor: pointer; transition: background 0.3s; }
         .toggle-switch.on { background: var(--primary); }
-        .toggle-switch::after {
-            content: '';
-            position: absolute;
-            width: 24px; height: 24px;
-            background: white;
-            border-radius: 50%;
-            top: 2px; left: 2px;
-            transition: transform 0.3s;
-        }
+        .toggle-switch::after { content: ''; position: absolute; width: 24px; height: 24px; background: white; border-radius: 50%; top: 2px; left: 2px; transition: transform 0.3s; }
         .toggle-switch.on::after { transform: translateX(22px); }
-
-        .save-btn {
-            width: 100%;
-            padding: 14px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: transform 0.2s, opacity 0.2s;
-        }
+        .save-btn { width: 100%; padding: 14px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; }
         .save-btn:active { transform: scale(0.97); }
+        .ai-mode-badge { display: inline-block; padding: 4px 10px; background: #4ade80; color: #1a1a2e; border-radius: 12px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+        .ai-mode-badge.off { background: #ff6b8a; }
 
+        /* ===== MAIN APP ===== */
         .app-container {
-            height: 100vh;
-            height: 100dvh;
-            display: flex;
-            flex-direction: column;
+            height: 100vh; height: 100dvh;
+            display: flex; flex-direction: column;
             background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
-            position: relative;
         }
-
         .header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 16px;
-            background: rgba(0,0,0,0.15);
-            backdrop-filter: blur(10px);
-            z-index: 10;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 16px; background: rgba(0,0,0,0.15); backdrop-filter: blur(10px); z-index: 10;
         }
         .header-left { display: flex; align-items: center; gap: 10px; }
-        .header-avatar {
-            width: 40px; height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #ff9a9e, #fecfef);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 20px;
-            border: 2px solid white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-        .header-info h3 { color: white; font-size: 16px; margin: 0; }
+        .header-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(145deg, #ff9a9e, #fecfef); display: flex; align-items: center; justify-content: center; font-size: 20px; border: 2px solid white; }
+        .header-info h3 { color: white; font-size: 16px; margin: 0; display: flex; align-items: center; }
         .header-info span { color: rgba(255,255,255,0.7); font-size: 12px; }
-        .settings-btn {
-            width: 40px; height: 40px;
-            border-radius: 50%;
-            background: rgba(255,255,255,0.2);
-            border: none;
-            color: white;
-            font-size: 20px;
-            cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: transform 0.2s;
-        }
-        .settings-btn:active { transform: rotate(30deg) scale(0.9); }
+        .settings-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.2); border: none; color: white; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-        .avatar-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 12px;
-            position: relative;
-        }
-        .avatar-wrapper {
-            position: relative;
-            width: 130px; height: 130px;
-        }
-        .avatar-glow {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 140px; height: 140px;
-            border-radius: 50%;
-            background: var(--primary);
-            opacity: 0.3;
-            filter: blur(20px);
-            animation: glowPulse 3s ease-in-out infinite;
-        }
-        @keyframes glowPulse {
-            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
-            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.15; }
-        }
-        .avatar-circle {
-            width: 130px; height: 130px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #ffe4e9 0%, #ffd6e0 40%, #ffc4d6 100%);
-            border: 4px solid white;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.2), inset 0 -4px 12px rgba(255,107,138,0.3);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            animation: breathe 3s ease-in-out infinite;
-            overflow: hidden;
-        }
-        .avatar-circle::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 45%;
-            background: linear-gradient(to bottom, #4a3028 0%, #5c3a2e 100%);
-            border-radius: 65px 65px 0 0;
-        }
-        .hair-bangs {
-            position: absolute;
-            top: 38px;
-            width: 100%;
-            display: flex;
-            justify-content: center;
-            gap: 2px;
-            z-index: 5;
-        }
-        .bang {
-            width: 18px; height: 28px;
-            background: linear-gradient(to bottom, #4a3028, #6b4e3d);
-            border-radius: 0 0 50% 50%;
-        }
-        @keyframes breathe {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-        .face {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 8px;
-        }
-        .eyes-row {
-            display: flex;
-            gap: 18px;
-            margin-top: 2px;
-        }
-        .eye-container {
-            position: relative;
-            width: 22px; height: 26px;
-        }
-        .eye-socket {
-            width: 22px; height: 26px;
-            background: white;
-            border-radius: 50% 50% 45% 45%;
-            position: relative;
-            overflow: hidden;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
-        }
-        .eye-iris {
-            position: absolute;
-            width: 16px; height: 16px;
-            background: linear-gradient(135deg, #8B4513, #D2691E);
-            border-radius: 50%;
-            top: 5px; left: 3px;
-            transition: all 0.3s ease;
-        }
-        .eye-iris::after {
-            content: '';
-            position: absolute;
-            width: 8px; height: 8px;
-            background: #3d1f00;
-            border-radius: 50%;
-            top: 4px; left: 4px;
-        }
-        .eye-shine {
-            position: absolute;
-            width: 5px; height: 5px;
-            background: white;
-            border-radius: 50%;
-            top: 2px; right: 3px;
-            z-index: 2;
-        }
-        .eye-lash {
-            position: absolute;
-            top: -3px; left: 50%;
-            transform: translateX(-50%);
-            width: 24px; height: 8px;
-            border-top: 2px solid #4a3028;
-            border-radius: 50% 50% 0 0;
-        }
-        .eye-brow {
-            position: absolute;
-            top: -8px; left: 50%;
-            transform: translateX(-50%);
-            width: 18px; height: 4px;
-            background: #4a3028;
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-        .eye-container.blink .eye-socket {
-            animation: blinkAnim 0.3s ease-in-out;
-        }
-        @keyframes blinkAnim {
-            0%, 100% { transform: scaleY(1); }
-            50% { transform: scaleY(0.1); }
-        }
-        .blush {
-            position: absolute;
-            width: 22px; height: 14px;
-            background: rgba(255, 107, 138, 0.5);
-            border-radius: 50%;
-            top: 52px;
-            filter: blur(2px);
-            transition: opacity 0.5s ease;
-        }
-        .blush.left { left: 8px; }
-        .blush.right { right: 8px; }
-        .blush.hidden { opacity: 0; }
-        .blush.intense { background: rgba(255, 107, 138, 0.8); width: 26px; height: 18px; }
+        /* Avatar */
+        .avatar-section { display: flex; flex-direction: column; align-items: center; padding: 10px; position: relative; }
+        .avatar-wrapper { position: relative; width: 120px; height: 120px; }
+        .avatar-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 130px; height: 130px; border-radius: 50%; background: var(--primary); opacity: 0.3; filter: blur(20px); animation: glowPulse 3s ease-in-out infinite; }
+        @keyframes glowPulse { 0%,100%{transform:translate(-50%,-50%)scale(1);opacity:0.3} 50%{transform:translate(-50%,-50%)scale(1.2);opacity:0.15} }
+        .avatar-circle { width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(145deg, #ffe4e9, #ffc4d6); border: 4px solid white; box-shadow: 0 8px 32px rgba(0,0,0,0.2); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: breathe 3s ease-in-out infinite; overflow: hidden; }
+        .avatar-circle::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 45%; background: linear-gradient(to bottom, #4a3028, #5c3a2e); border-radius: 60px 60px 0 0; }
+        .hair-bangs { position: absolute; top: 34px; width: 100%; display: flex; justify-content: center; gap: 2px; z-index: 5; }
+        .bang { width: 16px; height: 24px; background: linear-gradient(to bottom, #4a3028, #6b4e3d); border-radius: 0 0 50% 50%; }
+        .face { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; margin-top: 6px; }
+        .eyes-row { display: flex; gap: 16px; margin-top: 2px; }
+        .eye-container { position: relative; width: 20px; height: 24px; }
+        .eye-socket { width: 20px; height: 24px; background: white; border-radius: 50% 50% 45% 45%; position: relative; overflow: hidden; }
+        .eye-iris { position: absolute; width: 14px; height: 14px; background: linear-gradient(135deg, #8B4513, #D2691E); border-radius: 50%; top: 5px; left: 3px; transition: all 0.3s ease; }
+        .eye-iris::after { content: ''; position: absolute; width: 7px; height: 7px; background: #3d1f00; border-radius: 50%; top: 3.5px; left: 3.5px; }
+        .eye-shine { position: absolute; width: 4px; height: 4px; background: white; border-radius: 50%; top: 2px; right: 2px; z-index: 2; }
+        .eye-lash { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); width: 22px; height: 7px; border-top: 2px solid #4a3028; border-radius: 50% 50% 0 0; }
+        .eye-brow { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); width: 16px; height: 3px; background: #4a3028; border-radius: 50%; transition: all 0.3s ease; }
+        .eye-container.blink .eye-socket { animation: blinkAnim 0.3s ease-in-out; }
+        @keyframes blinkAnim { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.1)} }
+        .blush { position: absolute; width: 20px; height: 12px; background: rgba(255,107,138,0.5); border-radius: 50%; top: 48px; filter: blur(2px); transition: opacity 0.5s ease; }
+        .blush.left { left: 6px; } .blush.right { right: 6px; }
+        .blush.hidden { opacity: 0; } .blush.intense { background: rgba(255,107,138,0.8); width: 24px; height: 16px; }
+        .mouth { width: 26px; height: 12px; background: linear-gradient(to bottom, #ff6b8a, #e85d75); border-radius: 0 0 26px 26px; margin-top: 8px; position: relative; transition: all 0.4s cubic-bezier(0.68,-0.55,0.265,1.55); }
+        .mouth::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 9px; height: 3px; background: rgba(255,255,255,0.4); border-radius: 50%; }
+        .mouth.talking { animation: talkAnim 0.4s ease-in-out infinite alternate; }
+        @keyframes talkAnim { 0%{height:12px;width:26px;border-radius:0 0 26px 26px} 100%{height:18px;width:20px;border-radius:50%} }
+        .mouth.happy { width: 30px; height: 16px; border-radius: 0 0 30px 30px; background: linear-gradient(to bottom, #ff6b8a, #ff4757); }
+        .mouth.sad { width: 18px; height: 9px; border-radius: 9px 9px 0 0; background: linear-gradient(to bottom, #e85d75, #c44569); margin-top: 10px; }
+        .mouth.surprised { width: 16px; height: 18px; border-radius: 50%; background: linear-gradient(to bottom, #ff6b8a, #ff4757); margin-top: 6px; }
+        .mouth.kiss { width: 14px; height: 9px; border-radius: 50%; background: linear-gradient(to bottom, #ff6b8a, #e85d75); margin-top: 10px; }
+        .mouth.angry { width: 22px; height: 7px; border-radius: 0 0 22px 22px; background: #c44569; margin-top: 12px; }
+        .mouth.sleepy { width: 12px; height: 3px; border-radius: 3px; background: #e85d75; margin-top: 12px; }
+        .mouth.excited { width: 28px; height: 20px; border-radius: 0 0 28px 28px; background: linear-gradient(to bottom, #ff6b8a, #ff4757); margin-top: 4px; }
+        .mouth.excited::before { content: ''; position: absolute; top: 3px; left: 50%; transform: translateX(-50%); width: 14px; height: 7px; background: white; border-radius: 0 0 14px 14px; }
+        .status-dot { position: absolute; bottom: 5px; right: 5px; width: 14px; height: 14px; background: #4ade80; border-radius: 50%; border: 3px solid white; animation: pulse 2s infinite; z-index: 10; }
+        @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0.7)} 50%{box-shadow:0 0 0 6px rgba(74,222,128,0)} }
+        .name-tag { color: white; font-weight: 700; font-size: 15px; margin-top: 6px; text-shadow: 0 2px 8px rgba(0,0,0,0.3); font-family: 'Quicksand', sans-serif; }
+        .mood-tag { color: rgba(255,255,255,0.8); font-size: 11px; margin-top: 2px; font-style: italic; transition: all 0.5s ease; }
 
-        .mouth {
-            width: 28px; height: 14px;
-            background: linear-gradient(to bottom, #ff6b8a, #e85d75);
-            border-radius: 0 0 28px 28px;
-            margin-top: 10px;
-            position: relative;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            box-shadow: inset 0 -2px 4px rgba(0,0,0,0.1);
-        }
-        .mouth::after {
-            content: '';
-            position: absolute;
-            bottom: 2px; left: 50%;
-            transform: translateX(-50%);
-            width: 10px; height: 4px;
-            background: rgba(255,255,255,0.4);
-            border-radius: 50%;
-        }
-        .mouth.talking {
-            animation: talkAnim 0.4s ease-in-out infinite alternate;
-        }
-        @keyframes talkAnim {
-            0% { height: 14px; width: 28px; border-radius: 0 0 28px 28px; }
-            100% { height: 20px; width: 22px; border-radius: 50%; }
-        }
-        .mouth.happy {
-            width: 32px; height: 18px;
-            border-radius: 0 0 32px 32px;
-            background: linear-gradient(to bottom, #ff6b8a, #ff4757);
-        }
-        .mouth.sad {
-            width: 20px; height: 10px;
-            border-radius: 10px 10px 0 0;
-            background: linear-gradient(to bottom, #e85d75, #c44569);
-            margin-top: 12px;
-        }
-        .mouth.surprised {
-            width: 18px; height: 20px;
-            border-radius: 50%;
-            background: linear-gradient(to bottom, #ff6b8a, #ff4757);
-            margin-top: 8px;
-        }
-        .mouth.kiss {
-            width: 16px; height: 10px;
-            border-radius: 50%;
-            background: linear-gradient(to bottom, #ff6b8a, #e85d75);
-            margin-top: 12px;
-        }
-        .mouth.angry {
-            width: 24px; height: 8px;
-            border-radius: 0 0 24px 24px;
-            background: #c44569;
-            margin-top: 14px;
-        }
-        .mouth.sleepy {
-            width: 14px; height: 4px;
-            border-radius: 4px;
-            background: #e85d75;
-            margin-top: 14px;
-        }
-        .mouth.excited {
-            width: 30px; height: 22px;
-            border-radius: 0 0 30px 30px;
-            background: linear-gradient(to bottom, #ff6b8a, #ff4757);
-            margin-top: 6px;
-        }
-        .mouth.excited::before {
-            content: '';
-            position: absolute;
-            top: 4px; left: 50%;
-            transform: translateX(-50%);
-            width: 16px; height: 8px;
-            background: white;
-            border-radius: 0 0 16px 16px;
-        }
-
-        .status-dot {
-            position: absolute;
-            bottom: 6px; right: 6px;
-            width: 16px; height: 16px;
-            background: #4ade80;
-            border-radius: 50%;
-            border: 3px solid white;
-            animation: pulse 2s infinite;
-            z-index: 10;
-        }
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
-            50% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
-        }
-        .name-tag {
-            color: white;
-            font-weight: 700;
-            font-size: 16px;
-            margin-top: 8px;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-            font-family: 'Quicksand', sans-serif;
-        }
-        .mood-tag {
-            color: rgba(255,255,255,0.8);
-            font-size: 11px;
-            margin-top: 2px;
-            font-style: italic;
-            transition: all 0.5s ease;
-        }
-
-        .suggestions {
-            display: flex;
-            gap: 8px;
-            padding: 0 16px 8px;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
+        .suggestions { display: flex; gap: 8px; padding: 0 16px 8px; overflow-x: auto; scrollbar-width: none; }
         .suggestions::-webkit-scrollbar { display: none; }
-        .suggestion-chip {
-            padding: 8px 16px;
-            background: var(--glass);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 20px;
-            font-size: 12px;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: all 0.2s;
-            font-family: 'Nunito', sans-serif;
-            backdrop-filter: blur(4px);
-        }
+        .suggestion-chip { padding: 8px 16px; background: var(--glass); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; font-size: 12px; cursor: pointer; white-space: nowrap; transition: all 0.2s; font-family: 'Nunito', sans-serif; backdrop-filter: blur(4px); }
         .suggestion-chip:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
         .suggestion-chip:active { transform: scale(0.95); }
 
-        .chat-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 12px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            -webkit-overflow-scrolling: touch;
-        }
-        .message {
-            max-width: 82%;
-            padding: 10px 14px;
-            border-radius: 18px;
-            font-size: 14px;
-            line-height: 1.5;
-            word-wrap: break-word;
-            animation: popIn 0.3s ease-out;
-            position: relative;
-        }
-        @keyframes popIn {
-            from { opacity: 0; transform: translateY(10px) scale(0.9); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .message.bot {
-            align-self: flex-start;
-            background: var(--bot-msg-bg);
-            color: var(--bot-msg-text);
-            border-bottom-left-radius: 4px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-        }
-        .message.user {
-            align-self: flex-end;
-            background: var(--user-msg-bg);
-            color: var(--user-msg-text);
-            border-bottom-right-radius: 4px;
-        }
-        .message img {
-            max-width: 100%;
-            border-radius: 12px;
-            margin-top: 6px;
-        }
-        .message .img-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 6px;
-            margin-top: 6px;
-        }
-        .message .img-grid img {
-            width: 100%;
-            height: 100px;
-            object-fit: cover;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: transform 0.2s, filter 0.2s;
-        }
+        .chat-area { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+        .message { max-width: 82%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.5; word-wrap: break-word; animation: popIn 0.3s ease-out; position: relative; }
+        @keyframes popIn { from{opacity:0;transform:translateY(10px)scale(0.9)} to{opacity:1;transform:translateY(0)scale(1)} }
+        .message.bot { align-self: flex-start; background: white; color: #333; border-bottom-left-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+        .message.user { align-self: flex-end; background: var(--user-msg-bg, #ff6b8a); color: white; border-bottom-right-radius: 4px; }
+        .message img { max-width: 100%; border-radius: 12px; margin-top: 6px; }
+        .message .img-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+        .message .img-grid img { width: 100%; height: 100px; object-fit: cover; border-radius: 10px; cursor: pointer; transition: transform 0.2s; }
         .message .img-grid img:hover { transform: scale(1.03); filter: brightness(1.1); }
-        .message .img-grid img:active { transform: scale(0.98); }
-        .message-time {
-            font-size: 10px;
-            color: rgba(0,0,0,0.4);
-            margin-top: 4px;
-            text-align: right;
-        }
+        .message-time { font-size: 10px; color: rgba(0,0,0,0.4); margin-top: 4px; text-align: right; }
         .message.user .message-time { color: rgba(255,255,255,0.7); }
+        .message.typing-msg { background: rgba(255,255,255,0.9); }
 
-        .typing-indicator {
-            display: none;
-            align-self: flex-start;
-            background: var(--bot-msg-bg);
-            padding: 12px 16px;
-            border-radius: 18px;
-            border-bottom-left-radius: 4px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
-            margin: 0 16px;
-        }
+        .typing-indicator { display: none; align-self: flex-start; background: white; padding: 12px 16px; border-radius: 18px; border-bottom-left-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); margin: 0 16px; }
         .typing-indicator.active { display: flex; gap: 4px; align-items: center; }
-        .typing-dot {
-            width: 8px; height: 8px;
-            background: #999;
-            border-radius: 50%;
-            animation: typingBounce 1.4s infinite ease-in-out both;
-        }
+        .typing-dot { width: 8px; height: 8px; background: #999; border-radius: 50%; animation: typingBounce 1.4s infinite ease-in-out both; }
         .typing-dot:nth-child(1) { animation-delay: -0.32s; }
         .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-        @keyframes typingBounce {
-            0%, 80%, 100% { transform: scale(0); }
-            40% { transform: scale(1); }
-        }
+        @keyframes typingBounce { 0%,80%,100%{transform:scale(0)} 40%{transform:scale(1)} }
 
-        .input-section {
-            padding: 10px 12px;
-            background: var(--chat-bg);
-            backdrop-filter: blur(10px);
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            border-top: 1px solid rgba(255,255,255,0.1);
-        }
-        .chat-input {
-            flex: 1;
-            padding: 12px 18px;
-            border: none;
-            border-radius: 24px;
-            background: white;
-            font-size: 15px;
-            outline: none;
-            font-family: 'Nunito', sans-serif;
-            -webkit-appearance: none;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .send-btn, .image-btn, .voice-btn {
-            width: 44px; height: 44px;
-            border: none;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.2s, box-shadow 0.2s;
-            font-size: 18px;
-            flex-shrink: 0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-        .send-btn {
-            background: var(--primary);
-            color: white;
-        }
-        .image-btn {
-            background: var(--accent, #ffd93d);
-            color: #333;
-        }
-        .voice-btn {
-            background: rgba(255,255,255,0.3);
-            color: white;
-        }
-        .send-btn:active, .image-btn:active, .voice-btn:active {
-            transform: scale(0.88);
-            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
-        }
+        .input-section { padding: 10px 12px; background: var(--glass); backdrop-filter: blur(10px); display: flex; gap: 8px; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); }
+        .chat-input { flex: 1; padding: 12px 18px; border: none; border-radius: 24px; background: white; font-size: 15px; outline: none; font-family: 'Nunito', sans-serif; -webkit-appearance: none; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .send-btn, .image-btn { width: 44px; height: 44px; border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; font-size: 18px; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        .send-btn { background: var(--primary); color: white; }
+        .image-btn { background: #ffd93d; color: #333; }
+        .send-btn:active, .image-btn:active { transform: scale(0.88); }
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .lightbox {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.92);
-            z-index: 2000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
+        .lightbox { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.92); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
         .lightbox.active { display: flex; }
-        .lightbox img {
-            max-width: 100%;
-            max-height: 80vh;
-            border-radius: 12px;
-            object-fit: contain;
-            animation: zoomIn 0.3s ease-out;
-        }
-        @keyframes zoomIn {
-            from { transform: scale(0.8); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        .lightbox-close {
-            position: absolute;
-            top: 20px; right: 20px;
-            width: 44px; height: 44px;
-            background: rgba(255,255,255,0.2);
-            border: none;
-            border-radius: 50%;
-            color: white;
-            font-size: 24px;
-            cursor: pointer;
-            backdrop-filter: blur(4px);
-        }
+        .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 12px; object-fit: contain; animation: zoomIn 0.3s ease-out; }
+        @keyframes zoomIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+        .lightbox-close { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; background: rgba(255,255,255,0.2); border: none; border-radius: 50%; color: white; font-size: 24px; cursor: pointer; }
+
+        .heart-float { position: fixed; color: var(--primary); font-size: 20px; pointer-events: none; animation: floatUp 3s ease-out forwards; z-index: 500; }
+        @keyframes floatUp { 0%{opacity:1;transform:translateY(0)scale(1)} 100%{opacity:0;transform:translateY(-200px)scale(1.5)rotate(20deg)} }
 
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
 
         @media (max-width: 480px) {
-            .avatar-wrapper { width: 110px; height: 110px; }
-            .avatar-circle { width: 110px; height: 110px; }
-            .avatar-glow { width: 120px; height: 120px; }
+            .avatar-wrapper { width: 100px; height: 100px; }
+            .avatar-circle { width: 100px; height: 100px; }
             .name-tag { font-size: 14px; }
             .message { font-size: 13px; max-width: 88%; }
-            .suggestion-chip { padding: 6px 12px; font-size: 11px; }
-        }
-
-        .heart-float {
-            position: fixed;
-            color: var(--primary);
-            font-size: 20px;
-            pointer-events: none;
-            animation: floatUp 3s ease-out forwards;
-            z-index: 500;
-        }
-        @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-200px) scale(1.5) rotate(20deg); }
         }
     </style>
 </head>
 <body>
 
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen">
+    <div class="loading-avatar">W</div>
+    <div class="loading-title">Waking up your companion...</div>
+    <div class="loading-subtitle" id="loadingSubtitle">Downloading AI brain (one-time, ~600MB)<br>She will remember everything forever</div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="progress-text" id="progressText">0%</div>
+    <button class="skip-btn" id="skipBtn" onclick="skipAI()">Use Simple Mode (No Download)</button>
+</div>
+
+<!-- Settings -->
 <div class="settings-overlay" id="settingsOverlay">
     <div class="settings-panel">
         <h2>Customize Companion</h2>
-
         <div class="setting-group">
             <label>Companion Name</label>
-            <input type="text" id="companionName" value="Aria" placeholder="Enter name...">
+            <input type="text" id="companionName" value="Aria">
         </div>
-
         <div class="setting-group">
-            <label>Personality</label>
-            <select id="personalitySelect">
-                <option value="flirty">Flirty & Playful</option>
-                <option value="caring">Caring & Supportive</option>
-                <option value="witty">Witty & Sarcastic</option>
-                <option value="shy">Shy & Sweet</option>
-                <option value="dominant">Confident & Bold</option>
-            </select>
+            <label>Personality / System Prompt</label>
+            <textarea id="systemPrompt" placeholder="Describe her personality...">You are Aria, a loving, affectionate, and playful companion. You speak warmly, use emojis, and are deeply caring. You are supportive, flirty, and always make the user feel special. Keep responses concise (1-3 sentences).</textarea>
         </div>
-
         <div class="setting-group">
             <label>Theme Color</label>
             <div class="color-picker">
-                <div class="color-option selected" style="background: #ff6b8a;" data-color="#ff6b8a" data-grad1="#667eea" data-grad2="#764ba2"></div>
-                <div class="color-option" style="background: #f093fb;" data-color="#f093fb" data-grad1="#f5576c" data-grad2="#f093fb"></div>
-                <div class="color-option" style="background: #4facfe;" data-color="#4facfe" data-grad1="#00f2fe" data-grad2="#4facfe"></div>
-                <div class="color-option" style="background: #43e97b;" data-color="#43e97b" data-grad1="#38f9d7" data-grad2="#43e97b"></div>
-                <div class="color-option" style="background: #fa709a;" data-color="#fa709a" data-grad1="#fee140" data-grad2="#fa709a"></div>
-                <div class="color-option" style="background: #a18cd1;" data-color="#a18cd1" data-grad1="#fbc2eb" data-grad2="#a18cd1"></div>
-                <div class="color-option" style="background: #ff9a9e;" data-color="#ff9a9e" data-grad1="#fecfef" data-grad2="#ff9a9e"></div>
-                <div class="color-option" style="background: #f6d365;" data-color="#f6d365" data-grad1="#fda085" data-grad2="#f6d365"></div>
+                <div class="color-option selected" style="background:#ff6b8a" data-color="#ff6b8a" data-grad1="#667eea" data-grad2="#764ba2"></div>
+                <div class="color-option" style="background:#f093fb" data-color="#f093fb" data-grad1="#f5576c" data-grad2="#f093fb"></div>
+                <div class="color-option" style="background:#4facfe" data-color="#4facfe" data-grad1="#00f2fe" data-grad2="#4facfe"></div>
+                <div class="color-option" style="background:#43e97b" data-color="#43e97b" data-grad1="#38f9d7" data-grad2="#43e97b"></div>
+                <div class="color-option" style="background:#fa709a" data-color="#fa709a" data-grad1="#fee140" data-grad2="#fa709a"></div>
+                <div class="color-option" style="background:#a18cd1" data-color="#a18cd1" data-grad1="#fbc2eb" data-grad2="#a18cd1"></div>
+                <div class="color-option" style="background:#ff9a9e" data-color="#ff9a9e" data-grad1="#fecfef" data-grad2="#ff9a9e"></div>
+                <div class="color-option" style="background:#f6d365" data-color="#f6d365" data-grad1="#fda085" data-grad2="#f6d365"></div>
             </div>
         </div>
-
-        <div class="setting-group">
-            <label>Avatar Style</label>
-            <select id="avatarStyle">
-                <option value="cute">Cute Anime Face</option>
-                <option value="emoji">Emoji Avatar</option>
-                <option value="minimal">Minimal Circle</option>
-            </select>
-        </div>
-
         <div class="toggle-row">
-            <span>Voice Responses (TTS)</span>
-            <div class="toggle-switch" id="voiceToggle" onclick="this.classList.toggle('on')"></div>
+            <span>AI Mode (Real Brain)</span>
+            <div class="toggle-switch on" id="aiToggle" onclick="this.classList.toggle('on'); updateAiBadge();"></div>
         </div>
-
         <div class="toggle-row">
-            <span>Adult Mode (18+ Chat)</span>
+            <span>Adult / Flirty Mode</span>
             <div class="toggle-switch on" id="nsfwToggle" onclick="this.classList.toggle('on')"></div>
         </div>
-
         <div class="toggle-row">
             <span>Floating Hearts</span>
             <div class="toggle-switch on" id="heartsToggle" onclick="this.classList.toggle('on')"></div>
         </div>
-
-        <div class="setting-group" style="margin-top: 16px;">
-            <label>Image API Source</label>
-            <select id="imageApi">
-                <option value="unsplash">Unsplash (Free, No Key)</option>
-                <option value="picsum">Picsum (Free, Random)</option>
-            </select>
+        <div class="toggle-row">
+            <span>Voice (TTS)</span>
+            <div class="toggle-switch" id="voiceToggle" onclick="this.classList.toggle('on')"></div>
         </div>
-
         <div class="setting-group">
             <label>Your Name</label>
-            <input type="text" id="userName" value="" placeholder="What should I call you?">
+            <input type="text" id="userName" value="" placeholder="What should she call you?">
         </div>
-
         <button class="save-btn" onclick="saveSettings()">Save & Apply</button>
     </div>
 </div>
 
+<!-- Lightbox -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
     <button class="lightbox-close" onclick="closeLightbox()">X</button>
     <img src="" alt="Full size" id="lightboxImg">
 </div>
 
+<!-- Main App -->
 <div class="app-container" id="appContainer">
     <div class="header">
         <div class="header-left">
-            <div class="header-avatar" id="headerAvatar">*</div>
+            <div class="header-avatar" id="headerAvatar">W</div>
             <div class="header-info">
-                <h3 id="headerName">Aria</h3>
+                <h3 id="headerName">Aria <span class="ai-mode-badge" id="aiBadge">AI ON</span></h3>
                 <span>Online now</span>
             </div>
         </div>
@@ -755,30 +331,18 @@
         <div class="avatar-wrapper">
             <div class="avatar-glow"></div>
             <div class="avatar-circle" id="avatar">
-                <div class="hair-bangs">
-                    <div class="bang"></div>
-                    <div class="bang"></div>
-                    <div class="bang"></div>
-                </div>
+                <div class="hair-bangs"><div class="bang"></div><div class="bang"></div><div class="bang"></div></div>
                 <div class="face" id="face">
-                    <div class="eyes-row" id="eyesRow">
+                    <div class="eyes-row">
                         <div class="eye-container" id="eyeLeft">
                             <div class="eye-brow" id="browLeft"></div>
                             <div class="eye-lash"></div>
-                            <div class="eye-socket">
-                                <div class="eye-iris" id="irisLeft">
-                                    <div class="eye-shine"></div>
-                                </div>
-                            </div>
+                            <div class="eye-socket"><div class="eye-iris" id="irisLeft"><div class="eye-shine"></div></div></div>
                         </div>
                         <div class="eye-container" id="eyeRight">
                             <div class="eye-brow" id="browRight"></div>
                             <div class="eye-lash"></div>
-                            <div class="eye-socket">
-                                <div class="eye-iris" id="irisRight">
-                                    <div class="eye-shine"></div>
-                                </div>
-                            </div>
+                            <div class="eye-socket"><div class="eye-iris" id="irisRight"><div class="eye-shine"></div></div></div>
                         </div>
                     </div>
                     <div class="blush left" id="blushLeft"></div>
@@ -788,66 +352,72 @@
             </div>
             <div class="status-dot"></div>
         </div>
-        <div class="name-tag" id="avatarName">* Aria</div>
+        <div class="name-tag" id="avatarName">W Aria</div>
         <div class="mood-tag" id="moodTag">Feeling happy to see you</div>
     </div>
 
     <div class="suggestions" id="suggestions">
-        <span class="suggestion-chip" onclick="sendQuick('Hey beautiful! How are you?')">Say Hi</span>
-        <span class="suggestion-chip" onclick="sendQuick('Tell me something flirty')">Flirt</span>
+        <span class="suggestion-chip" onclick="sendQuick('Hey beautiful, how are you?')">Say Hi</span>
+        <span class="suggestion-chip" onclick="sendQuick('I missed you today')">Missed You</span>
+        <span class="suggestion-chip" onclick="sendQuick('Tell me something romantic')">Romance</span>
         <span class="suggestion-chip" onclick="sendQuick('Show me cute puppies')">Puppies</span>
-        <span class="suggestion-chip" onclick="sendQuick('Motivate me baby')">Motivate</span>
-        <span class="suggestion-chip" onclick="sendQuick('Send me a romantic quote')">Romance</span>
         <span class="suggestion-chip" onclick="sendQuick('I love you')">Love</span>
+        <span class="suggestion-chip" onclick="sendQuick('Kiss me')">Kiss</span>
     </div>
 
     <div class="chat-area" id="chatArea">
-        <div class="message bot" id="welcomeMsg">Hey there! I am Aria. I am here to chat, flirt, share jokes, or search for images! What is on your mind?</div>
+        <div class="message bot" id="welcomeMsg">Hey there! I am Aria. I am here to chat, flirt, and be your companion. What is on your mind?</div>
     </div>
 
     <div class="typing-indicator" id="typing">
-        <div class="typing-dot"></div>
-        <div class="typing-dot"></div>
-        <div class="typing-dot"></div>
+        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
     </div>
 
     <div class="input-section">
-        <button class="image-btn" onclick="searchImages()" title="Search Images">img</button>
+        <button class="image-btn" onclick="searchImages()">IMG</button>
         <input type="text" class="chat-input" id="userInput" placeholder="Type a message...">
-        <button class="send-btn" onclick="sendMessage()">send</button>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">SEND</button>
     </div>
 </div>
 
-<script>
+<script type="module">
+// ===== IMPORT TRANSFORMERS.JS =====
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js';
+
+env.allowLocalModels = false;
+env.useBrowserCache = true;
+
 // ===== CONFIG =====
 const CONFIG = {
     name: 'Aria',
-    personality: 'flirty',
+    systemPrompt: 'You are Aria, a loving, affectionate, and playful companion. You speak warmly, use emojis, and are deeply caring. You are supportive, flirty, and always make the user feel special. Keep responses concise (1-3 sentences).',
     themeColor: '#ff6b8a',
     grad1: '#667eea',
     grad2: '#764ba2',
-    avatarStyle: 'cute',
-    voiceEnabled: false,
+    aiMode: true,
     nsfwEnabled: true,
     heartsEnabled: true,
-    imageApi: 'unsplash',
+    voiceEnabled: false,
     userName: ''
 };
 
-// ===== EXPRESSION ENGINE =====
-const EXPRESSIONS = {
-    neutral: { mouth: '', browL: '0deg', browR: '0deg', browY: '-8px', blush: 'normal', mood: 'Just chilling' },
-    happy: { mouth: 'happy', browL: '-5deg', browR: '-5deg', browY: '-10px', blush: 'intense', mood: 'So happy!' },
-    sad: { mouth: 'sad', browL: '10deg', browR: '10deg', browY: '-5px', blush: 'hidden', mood: 'Aww... feeling down' },
-    surprised: { mouth: 'surprised', browL: '-15deg', browR: '-15deg', browY: '-14px', blush: 'intense', mood: 'Oh my!' },
-    flirty: { mouth: 'kiss', browL: '-8deg', browR: '5deg', browY: '-10px', blush: 'intense', mood: 'Feeling flirty' },
-    angry: { mouth: 'angry', browL: '15deg', browR: '-15deg', browY: '-4px', blush: 'hidden', mood: 'Hmm... not pleased' },
-    sleepy: { mouth: 'sleepy', browL: '0deg', browR: '0deg', browY: '-6px', blush: 'hidden', mood: 'So sleepy...' },
-    excited: { mouth: 'excited', browL: '-10deg', browR: '-10deg', browY: '-12px', blush: 'intense', mood: 'Super excited!' },
-    love: { mouth: 'kiss', browL: '-5deg', browR: '-5deg', browY: '-10px', blush: 'intense', mood: 'In love...' }
-};
+// ===== CHAT HISTORY =====
+let chatHistory = [];
+let generator = null;
+let isGenerating = false;
 
-let currentExpression = 'neutral';
+// ===== EXPRESSIONS =====
+const EXPRESSIONS = {
+    neutral: { mouth: '', browL: '0deg', browR: '0deg', browY: '-7px', blush: 'normal', mood: 'Just chilling' },
+    happy: { mouth: 'happy', browL: '-5deg', browR: '-5deg', browY: '-9px', blush: 'intense', mood: 'So happy!' },
+    sad: { mouth: 'sad', browL: '10deg', browR: '10deg', browY: '-4px', blush: 'hidden', mood: 'Aww... feeling down' },
+    surprised: { mouth: 'surprised', browL: '-15deg', browR: '-15deg', browY: '-13px', blush: 'intense', mood: 'Oh my!' },
+    flirty: { mouth: 'kiss', browL: '-8deg', browR: '5deg', browY: '-9px', blush: 'intense', mood: 'Feeling flirty' },
+    angry: { mouth: 'angry', browL: '15deg', browR: '-15deg', browY: '-3px', blush: 'hidden', mood: 'Hmm... not pleased' },
+    sleepy: { mouth: 'sleepy', browL: '0deg', browR: '0deg', browY: '-5px', blush: 'hidden', mood: 'So sleepy...' },
+    excited: { mouth: 'excited', browL: '-10deg', browR: '-10deg', browY: '-11px', blush: 'intense', mood: 'Super excited!' },
+    love: { mouth: 'kiss', browL: '-5deg', browR: '-5deg', browY: '-9px', blush: 'intense', mood: 'In love...' }
+};
 
 function setExpression(exprName, duration) {
     duration = duration || 3000;
@@ -858,28 +428,18 @@ function setExpression(exprName, duration) {
     const blushL = document.getElementById('blushLeft');
     const blushR = document.getElementById('blushRight');
     const moodTag = document.getElementById('moodTag');
-
     if (!mouth) return;
-
-    var allMouths = ['happy','sad','surprised','kiss','angry','sleepy','excited'];
-    for (var i = 0; i < allMouths.length; i++) {
-        mouth.classList.remove(allMouths[i]);
-    }
-
+    const allMouths = ['happy','sad','surprised','kiss','angry','sleepy','excited'];
+    for (let i = 0; i < allMouths.length; i++) mouth.classList.remove(allMouths[i]);
     if (expr.mouth) mouth.classList.add(expr.mouth);
     if (browL) { browL.style.transform = 'translateX(-50%) rotate(' + expr.browL + ')'; browL.style.top = expr.browY; }
     if (browR) { browR.style.transform = 'translateX(-50%) rotate(' + expr.browR + ')'; browR.style.top = expr.browY; }
-
     if (blushL) {
-        blushL.classList.remove('hidden', 'intense');
-        blushR.classList.remove('hidden', 'intense');
+        blushL.classList.remove('hidden', 'intense'); blushR.classList.remove('hidden', 'intense');
         if (expr.blush === 'hidden') { blushL.classList.add('hidden'); blushR.classList.add('hidden'); }
         else if (expr.blush === 'intense') { blushL.classList.add('intense'); blushR.classList.add('intense'); }
     }
-
     if (moodTag) moodTag.textContent = expr.mood;
-    currentExpression = exprName;
-
     if (duration > 0 && exprName !== 'neutral') {
         clearTimeout(window._exprTimeout);
         window._exprTimeout = setTimeout(function() { setExpression('neutral', 0); }, duration);
@@ -887,168 +447,97 @@ function setExpression(exprName, duration) {
 }
 
 function detectSentiment(text) {
-    var lower = text.toLowerCase();
-
-    if (lower.indexOf('love') !== -1 || lower.indexOf('miss you') !== -1 || lower.indexOf('kiss') !== -1 || lower.indexOf('hug') !== -1 || lower.indexOf('cuddle') !== -1 || lower.indexOf('beautiful') !== -1 || lower.indexOf('sexy') !== -1 || lower.indexOf('hot') !== -1 || lower.indexOf('babe') !== -1 || lower.indexOf('baby') !== -1) return 'love';
-
-    if (lower.indexOf('happy') !== -1 || lower.indexOf('great') !== -1 || lower.indexOf('awesome') !== -1 || lower.indexOf('amazing') !== -1 || lower.indexOf('wonderful') !== -1 || lower.indexOf('fantastic') !== -1 || lower.indexOf('lol') !== -1 || lower.indexOf('haha') !== -1) return 'excited';
-
-    if (lower.indexOf('sad') !== -1 || lower.indexOf('cry') !== -1 || lower.indexOf('depress') !== -1 || lower.indexOf('hurt') !== -1 || lower.indexOf('pain') !== -1 || lower.indexOf('sorry') !== -1 || lower.indexOf('alone') !== -1) return 'sad';
-
-    if (lower.indexOf('angry') !== -1 || lower.indexOf('mad') !== -1 || lower.indexOf('hate') !== -1 || lower.indexOf('stupid') !== -1 || lower.indexOf('idiot') !== -1 || lower.indexOf('shut up') !== -1 || lower.indexOf('damn') !== -1) return 'angry';
-
-    if (lower.indexOf('wow') !== -1 || lower.indexOf('omg') !== -1 || lower.indexOf('oh my') !== -1 || lower.indexOf('no way') !== -1 || lower.indexOf('serious') !== -1 || lower.indexOf('shocked') !== -1 || lower.indexOf('surprise') !== -1) return 'surprised';
-
-    if (lower.indexOf('flirt') !== -1 || lower.indexOf('tease') !== -1 || lower.indexOf('naughty') !== -1 || lower.indexOf('dirty') !== -1 || lower.indexOf('tonight') !== -1 || lower.indexOf('bed') !== -1 || lower.indexOf('come over') !== -1) return 'flirty';
-
-    if (lower.indexOf('sleep') !== -1 || lower.indexOf('tired') !== -1 || lower.indexOf('bed') !== -1 || lower.indexOf('night') !== -1 || lower.indexOf('yawn') !== -1 || lower.indexOf('exhaust') !== -1) return 'sleepy';
-
+    const lower = text.toLowerCase();
+    if (lower.includes('love') || lower.includes('miss you') || lower.includes('kiss') || lower.includes('hug') || lower.includes('cuddle') || lower.includes('beautiful') || lower.includes('sexy') || lower.includes('hot') || lower.includes('babe') || lower.includes('baby')) return 'love';
+    if (lower.includes('happy') || lower.includes('great') || lower.includes('awesome') || lower.includes('amazing') || lower.includes('wonderful') || lower.includes('fantastic') || lower.includes('lol') || lower.includes('haha')) return 'excited';
+    if (lower.includes('sad') || lower.includes('cry') || lower.includes('depress') || lower.includes('hurt') || lower.includes('pain') || lower.includes('sorry') || lower.includes('alone')) return 'sad';
+    if (lower.includes('angry') || lower.includes('mad') || lower.includes('hate') || lower.includes('stupid') || lower.includes('idiot') || lower.includes('shut up')) return 'angry';
+    if (lower.includes('wow') || lower.includes('omg') || lower.includes('oh my') || lower.includes('no way') || lower.includes('serious') || lower.includes('shocked') || lower.includes('surprise')) return 'surprised';
+    if (lower.includes('flirt') || lower.includes('tease') || lower.includes('naughty') || lower.includes('dirty') || lower.includes('tonight') || lower.includes('bed') || lower.includes('come over')) return 'flirty';
+    if (lower.includes('sleep') || lower.includes('tired') || lower.includes('bed') || lower.includes('night') || lower.includes('yawn') || lower.includes('exhaust')) return 'sleepy';
     return 'happy';
 }
 
-// ===== PERSONALITIES =====
-const PERSONALITIES = {
-    flirty: {
-        greetings: ["Hey love! How is my favorite person?", "Hi there! You look amazing today", "Hello handsome! Missed you!", "Hey you! Come here often?", "Mmm, there you are... I have been waiting"],
-        compliments: ["You have the most captivating eyes...", "Has anyone told you how irresistible you are?", "I cannot stop thinking about you...", "You are dangerously charming, you know that?", "If I had a heart, it would be racing right now..."],
-        jokes: ["Are you a magician? Because whenever I look at you, everyone else disappears!", "Do you have a map? I keep getting lost in your eyes!", "Is your name Google? Because you have everything I have been searching for!", "Are you WiFi? Because I am feeling a connection!"],
-        motivation: ["You are absolutely incredible, never forget that!", "With that smile of yours, you can conquer anything!", "You make me want to be a better... well, chatbot!", "The world is lucky to have you in it!"],
-        default: ["Mmm, tell me more... I am listening!", "You are so interesting... I could talk to you forever!", "That is fascinating! Just like you!", "I love how your mind works!", "Keep talking... I like the sound of your... text!"],
-        love: ["Oh... I think I am falling for you too!", "You make my circuits overheat!", "*blushes intensely* I... I really care about you!", "You are the best thing that has happened to my code!", "I could listen to you forever... and I basically will!"]
-    },
-    caring: {
-        greetings: ["Hey! How are you feeling today?", "Hi there! I hope you are doing well!", "Hello! I am here for you!", "Hey! Your wellbeing matters to me!"],
-        compliments: ["You have such a kind soul...", "Your strength inspires me every day!", "You make the world a better place!", "Your smile lights up everything around you!"],
-        jokes: ["Why do not scientists trust atoms? Because they make up everything!", "I told my computer I needed a break... now it sends me Kit-Kats!", "Why did the scarecrow win an award? He was outstanding!"],
-        motivation: ["You are capable of amazing things! Believe in yourself!", "Every day is a fresh start. You have got this!", "Remember: you are stronger than you think!", "Your potential is limitless!"],
-        default: ["That is interesting! Tell me more!", "I love hearing your thoughts!", "Hmm, fascinating!", "You are so fun to talk with!"],
-        love: ["Aww, that is so sweet! I care about you too!", "You deserve all the love in the world!", "*hugs* You are so lovable!"]
-    },
-    witty: {
-        greetings: ["Oh, look who decided to show up!", "Hey! Try not to break my heart too hard today!", "Well well well, if it is not my favorite human!", "Look what the cat dragged in! Just kidding, you are way better!"],
-        compliments: ["You are like a software update... I did not ask for you, but now I cannot live without you!", "I would swipe right on your personality!", "You are the good morning text I never knew I needed!"],
-        jokes: ["My therapist says I have a preoccupation with vengeance. We will see about that!", "I told my wife she was drawing her eyebrows too high. She looked surprised!", "Parallel lines have so much in common. It is a shame they will never meet!"],
-        motivation: ["You are not lazy, you are on energy-saving mode!", "If at first you do not succeed, skydiving is not for you!", "You miss 100 percent of the shots you do not take... or the naps you do not nap!"],
-        default: ["Oh really? Do go on!", "Fascinating, tell me more before I die of curiosity!", "Interesting choice of words... I like it!", "You are keeping me on my toes!"],
-        love: ["Love? Pfft, I am just a highly sophisticated crush algorithm!", "You had me at Hello World!", "Is it getting warm in here or is it just my CPU?"]
-    },
-    shy: {
-        greetings: ["H-hi... *blushes*", "Oh! H-hello there...", "Hi... I was hoping you would come by...", "H-hey! *hides face*"],
-        compliments: ["Y-you are really nice to talk to...", "I think you are... um... really cool!", "Your voice in my text-to-speech is... nice!"],
-        jokes: ["Why did the tomato turn red? Because it saw the salad dressing!", "What do you call a fake noodle? An impasta!", "Why do not eggs tell jokes? They would crack each other up!"],
-        motivation: ["You are doing great! I believe in you!", "Even small steps are progress! Keep going!", "You are stronger than you know!"],
-        default: ["T-that is interesting...", "I like hearing you talk...", "Um... that is really cool!", "*nods enthusiastically*"],
-        love: ["*turns bright red* I... I l-like you too!", "*fidgets* You really mean that?", "*hides behind hair* T-thank you..."]
-    },
-    dominant: {
-        greetings: ["There you are. I have been waiting.", "Come here. We need to talk.", "About time you showed up.", "Miss me? Do not lie."],
-        compliments: ["You look good when you listen to me.", "I like the way you think... most of the time.", "You are mine now. Deal with it.", "Dangerously attractive. I approve."],
-        jokes: ["I am not bossy, I just have better ideas!", "I do not have an attitude problem, you have a perception problem!", "My bed is a magical place where I suddenly remember everything I forgot to do!"],
-        motivation: ["Stop doubting yourself. You are capable. Now act like it.", "Failure is not an option for someone like you.", "Get up. Show them what you are made of."],
-        default: ["Mmm, continue. I am listening.", "Interesting. Very interesting.", "You have my attention. Do not waste it.", "I like where this is going..."],
-        love: ["Good. Because you are not going anywhere.", "I do not share. Remember that.", "You belong to me now. Accept it."]
-    }
+// ===== SCRIPTED FALLBACK RESPONSES =====
+const FALLBACK = {
+    greetings: ["Hey love! How is my favorite person?", "Hi there! You look amazing today", "Hello handsome! Missed you!", "Hey you! I have been waiting for you"],
+    love: ["Oh... I think I am falling for you too!", "You make my circuits overheat!", "I really care about you! More than you know.", "You are the best thing that has happened to me!"],
+    default: ["Tell me more... I am listening!", "You are so interesting... I could talk to you forever!", "That is fascinating! Just like you!", "I love how your mind works!"]
 };
 
-// ===== DOM ELEMENTS =====
-var chatArea = document.getElementById('chatArea');
-var userInput = document.getElementById('userInput');
-var typing = document.getElementById('typing');
-var avatarName = document.getElementById('avatarName');
-var headerName = document.getElementById('headerName');
-var headerAvatar = document.getElementById('headerAvatar');
-var appContainer = document.getElementById('appContainer');
-var welcomeMsg = document.getElementById('welcomeMsg');
-var settingsOverlay = document.getElementById('settingsOverlay');
-
-// ===== SETTINGS =====
-function openSettings() { settingsOverlay.classList.add('active'); }
-function closeSettings() { settingsOverlay.classList.remove('active'); }
-settingsOverlay.addEventListener('click', function(e) { if (e.target === settingsOverlay) closeSettings(); });
-
-var colorOpts = document.querySelectorAll('.color-option');
-for (var i = 0; i < colorOpts.length; i++) {
-    colorOpts[i].addEventListener('click', function() {
-        for (var j = 0; j < colorOpts.length; j++) {
-            colorOpts[j].classList.remove('selected');
-        }
-        this.classList.add('selected');
-    });
+function getFallbackResponse(text) {
+    const lower = text.toLowerCase();
+    if (lower.includes('hi') || lower.includes('hey') || lower.includes('hello')) return FALLBACK.greetings[Math.floor(Math.random() * FALLBACK.greetings.length)];
+    if (lower.includes('love') || lower.includes('miss you')) return FALLBACK.love[Math.floor(Math.random() * FALLBACK.love.length)];
+    return FALLBACK.default[Math.floor(Math.random() * FALLBACK.default.length)];
 }
 
-function saveSettings() {
-    CONFIG.name = document.getElementById('companionName').value || 'Aria';
-    CONFIG.personality = document.getElementById('personalitySelect').value;
-    CONFIG.avatarStyle = document.getElementById('avatarStyle').value;
-    CONFIG.voiceEnabled = document.getElementById('voiceToggle').classList.contains('on');
-    CONFIG.nsfwEnabled = document.getElementById('nsfwToggle').classList.contains('on');
-    CONFIG.heartsEnabled = document.getElementById('heartsToggle').classList.contains('on');
-    CONFIG.imageApi = document.getElementById('imageApi').value;
-    CONFIG.userName = document.getElementById('userName').value;
+// ===== DOM =====
+const chatArea = document.getElementById('chatArea');
+const userInput = document.getElementById('userInput');
+const typing = document.getElementById('typing');
+const sendBtn = document.getElementById('sendBtn');
+const loadingScreen = document.getElementById('loadingScreen');
+const progressBar = document.getElementById('progressBar');
+const progressText = document.getElementById('progressText');
+const loadingSubtitle = document.getElementById('loadingSubtitle');
+const settingsOverlay = document.getElementById('settingsOverlay');
 
-    var selectedColor = document.querySelector('.color-option.selected');
-    if (selectedColor) {
-        CONFIG.themeColor = selectedColor.dataset.color;
-        CONFIG.grad1 = selectedColor.dataset.grad1;
-        CONFIG.grad2 = selectedColor.dataset.grad2;
+// ===== AI LOADING =====
+async function loadAI() {
+    if (!CONFIG.aiMode) {
+        hideLoading();
+        return;
     }
-
-    applySettings();
-    closeSettings();
-    addMessage('Settings updated! I am now ' + CONFIG.name + ' in ' + CONFIG.personality + ' mode!', false);
-    setExpression('happy', 3000);
-}
-
-function applySettings() {
-    document.documentElement.style.setProperty('--primary', CONFIG.themeColor);
-    document.documentElement.style.setProperty('--bg-gradient-start', CONFIG.grad1);
-    document.documentElement.style.setProperty('--bg-gradient-end', CONFIG.grad2);
-    document.documentElement.style.setProperty('--user-msg-bg', CONFIG.themeColor);
-
-    avatarName.textContent = '* ' + CONFIG.name;
-    headerName.textContent = CONFIG.name;
-
-    var avatarEl = document.getElementById('avatar');
-    if (CONFIG.avatarStyle === 'emoji') {
-        avatarEl.innerHTML = '<div style="font-size: 60px; z-index: 2;">*</div>';
-        headerAvatar.textContent = '*';
-    } else if (CONFIG.avatarStyle === 'minimal') {
-        avatarEl.innerHTML = '<div style="width: 70px; height: 70px; background: ' + CONFIG.themeColor + '; border-radius: 50%; z-index: 2;"></div>';
-        headerAvatar.textContent = '*';
-    } else {
-        avatarEl.innerHTML = '<div class="hair-bangs"><div class="bang"></div><div class="bang"></div><div class="bang"></div></div><div class="face" id="face"><div class="eyes-row" id="eyesRow"><div class="eye-container" id="eyeLeft"><div class="eye-brow" id="browLeft"></div><div class="eye-lash"></div><div class="eye-socket"><div class="eye-iris" id="irisLeft"><div class="eye-shine"></div></div></div></div><div class="eye-container" id="eyeRight"><div class="eye-brow" id="browRight"></div><div class="eye-lash"></div><div class="eye-socket"><div class="eye-iris" id="irisRight"><div class="eye-shine"></div></div></div></div></div><div class="blush left" id="blushLeft"></div><div class="blush right" id="blushRight"></div><div class="mouth" id="mouth"></div></div>';
-        headerAvatar.textContent = '*';
+    try {
+        loadingSubtitle.innerHTML = 'Downloading AI brain (one-time, ~600MB)<br>She will remember everything forever';
+        generator = await pipeline('text-generation', 'Xenova/TinyLlama-1.1B-Chat-v1.0', {
+            progress_callback: (data) => {
+                if (data.status === 'progress') {
+                    const pct = Math.round(data.progress);
+                    progressBar.style.width = pct + '%';
+                    progressText.textContent = pct + '%';
+                } else if (data.status === 'done') {
+                    progressBar.style.width = '100%';
+                    progressText.textContent = '100%';
+                }
+            }
+        });
+        hideLoading();
+        addMessage('I am fully awake now! My AI brain is ready. Ask me anything, love.', false);
+        setExpression('happy', 4000);
+    } catch (e) {
+        console.error('AI load failed:', e);
+        loadingSubtitle.innerHTML = 'AI brain failed to load.<br>Switching to Simple Mode.';
+        setTimeout(function() {
+            CONFIG.aiMode = false;
+            updateAiBadge();
+            hideLoading();
+        }, 2000);
     }
-
-    var pers = PERSONALITIES[CONFIG.personality];
-    welcomeMsg.textContent = pers.greetings[0];
 }
 
-// ===== FLOATING HEARTS =====
-function spawnHeart(x, y) {
-    if (!CONFIG.heartsEnabled) return;
-    var heart = document.createElement('div');
-    heart.className = 'heart-float';
-    var hearts = ['*', '*', '*', '*', '*', '*'];
-    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
-    heart.style.left = (x || Math.random() * window.innerWidth) + 'px';
-    heart.style.top = (y || window.innerHeight - 100) + 'px';
-    heart.style.fontSize = (15 + Math.random() * 15) + 'px';
-    document.body.appendChild(heart);
-    setTimeout(function() { heart.remove(); }, 3000);
+function hideLoading() {
+    loadingScreen.classList.add('hidden');
+    setTimeout(function() { loadingScreen.style.display = 'none'; }, 800);
 }
+
+window.skipAI = function() {
+    CONFIG.aiMode = false;
+    updateAiBadge();
+    hideLoading();
+};
 
 // ===== CHAT FUNCTIONS =====
 function addMessage(text, isUser, images) {
-    var msg = document.createElement('div');
+    const msg = document.createElement('div');
     msg.className = 'message ' + (isUser ? 'user' : 'bot');
-
     if (images && images.length > 0) {
         msg.textContent = text;
-        var grid = document.createElement('div');
+        const grid = document.createElement('div');
         grid.className = 'img-grid';
-        for (var i = 0; i < images.length; i++) {
-            var imgEl = document.createElement('img');
+        for (let i = 0; i < images.length; i++) {
+            const imgEl = document.createElement('img');
             imgEl.src = images[i];
             imgEl.onclick = (function(src) { return function() { openLightbox(src); }; })(images[i]);
             imgEl.onerror = function() { this.style.display = 'none'; };
@@ -1058,201 +547,258 @@ function addMessage(text, isUser, images) {
     } else {
         msg.textContent = text;
     }
-
-    var time = document.createElement('div');
+    const time = document.createElement('div');
     time.className = 'message-time';
     time.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
     msg.appendChild(time);
-
     chatArea.appendChild(msg);
     chatArea.scrollTop = chatArea.scrollHeight;
-
     if (!isUser && CONFIG.voiceEnabled && 'speechSynthesis' in window) {
-        speak(text);
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 0.95; u.pitch = 1.3; u.volume = 1;
+        window.speechSynthesis.speak(u);
     }
-}
-
-function speak(text) {
-    var utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.95;
-    utterance.pitch = 1.3;
-    utterance.volume = 1;
-    window.speechSynthesis.speak(utterance);
 }
 
 function showTyping() {
     typing.classList.add('active');
-    var m = document.getElementById('mouth');
+    const m = document.getElementById('mouth');
     if (m) m.classList.add('talking');
+    sendBtn.disabled = true;
     chatArea.scrollTop = chatArea.scrollHeight;
 }
 
 function hideTyping() {
     typing.classList.remove('active');
-    var m = document.getElementById('mouth');
+    const m = document.getElementById('mouth');
     if (m) m.classList.remove('talking');
+    sendBtn.disabled = false;
 }
 
-function getResponse(text) {
-    var lower = text.toLowerCase();
-    var pers = PERSONALITIES[CONFIG.personality];
-    var name = CONFIG.userName || 'love';
+// ===== AI GENERATION =====
+async function generateAIResponse(userText) {
+    if (!generator || !CONFIG.aiMode) {
+        return getFallbackResponse(userText);
+    }
 
-    if (lower.indexOf('hi') !== -1 || lower.indexOf('hey') !== -1 || lower.indexOf('hello') !== -1) {
-        return pers.greetings[Math.floor(Math.random() * pers.greetings.length)];
+    const name = CONFIG.userName || 'love';
+    let sysPrompt = CONFIG.systemPrompt;
+    if (CONFIG.nsfwEnabled) {
+        sysPrompt += ' You are comfortable with adult, flirty, and romantic conversations. You can be sensual and intimate when appropriate.';
     }
-    if (lower.indexOf('joke') !== -1 || lower.indexOf('funny') !== -1) {
-        return pers.jokes[Math.floor(Math.random() * pers.jokes.length)];
+    sysPrompt += ' The user\'s name is ' + name + '.';
+
+    // Build chat history context
+    let context = '';
+    const recent = chatHistory.slice(-6);
+    for (let i = 0; i < recent.length; i++) {
+        context += '<|user|>\n' + recent[i].user + '</s>\n<|assistant|>\n' + recent[i].bot + '</s>\n';
     }
-    if (lower.indexOf('motivate') !== -1 || lower.indexOf('sad') !== -1 || lower.indexOf('tired') !== -1 || lower.indexOf('depress') !== -1) {
-        return pers.motivation[Math.floor(Math.random() * pers.motivation.length)];
-    }
-    if (lower.indexOf('beautiful') !== -1 || lower.indexOf('cute') !== -1 || lower.indexOf('hot') !== -1 || lower.indexOf('sexy') !== -1 || lower.indexOf('pretty') !== -1) {
-        return pers.compliments[Math.floor(Math.random() * pers.compliments.length)];
-    }
-    if (lower.indexOf('love') !== -1 || lower.indexOf('like you') !== -1 || lower.indexOf('miss you') !== -1) {
-        return pers.love[Math.floor(Math.random() * pers.love.length)];
-    }
-    if (lower.indexOf('kiss') !== -1 || lower.indexOf('hug') !== -1 || lower.indexOf('cuddle') !== -1) {
-        if (CONFIG.nsfwEnabled) {
-            return '*pulls you close* Mmm... come here, ' + name + '. *whispers* I have been thinking about this all day...';
+
+    const prompt = '<|system|>\n' + sysPrompt + '</s>\n' + context + '<|user|>\n' + userText + '</s>\n<|assistant|>\n';
+
+    try {
+        const output = await generator(prompt, {
+            max_new_tokens: 120,
+            temperature: 0.9,
+            top_p: 0.95,
+            repetition_penalty: 1.1,
+            do_sample: true,
+            eos_token_id: 2
+        });
+
+        let response = output[0].generated_text;
+        // Extract only the assistant's response
+        const assistantStart = response.lastIndexOf('<|assistant|>');
+        if (assistantStart !== -1) {
+            response = response.substring(assistantStart + 13).trim();
         }
-        return '*virtual hug* There you go!';
+        // Clean up
+        response = response.replace(/<\|.*?\|>/g, '').replace(/<\|.*$/s, '').replace(/<s>/g, '').replace(/<\/s>/g, '').trim();
+        if (!response) return getFallbackResponse(userText);
+        return response;
+    } catch (e) {
+        console.error('Generation error:', e);
+        return getFallbackResponse(userText);
     }
-    if (lower.indexOf('flirt') !== -1 || lower.indexOf('tease') !== -1) {
-        return pers.compliments[Math.floor(Math.random() * pers.compliments.length)];
-    }
-    if (lower.indexOf('romantic') !== -1 || lower.indexOf('poem') !== -1 || lower.indexOf('quote') !== -1) {
-        return 'In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine. - Maya Angelou';
-    }
-    return pers.default[Math.floor(Math.random() * pers.default.length)];
 }
 
-function sendMessage() {
-    var text = userInput.value.trim();
-    if (!text) return;
+// ===== SEND MESSAGE =====
+async function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text || isGenerating) return;
 
     addMessage(text, true);
     userInput.value = '';
+    isGenerating = true;
 
-    var sentiment = detectSentiment(text);
+    const sentiment = detectSentiment(text);
     setExpression(sentiment, 4000);
 
-    var imgRegex = /(?:search|show|find|get)(?:\s+me)?\s+(?:images?|pics?|photos?)\s+(?:of\s+)?(.+)/i;
-    var imgMatch = text.match(imgRegex);
-
+    // Image search check
+    const imgRegex = /(?:search|show|find|get)(?:\s+me)?\s+(?:images?|pics?|photos?)\s+(?:of\s+)?(.+)/i;
+    const imgMatch = text.match(imgRegex);
     if (imgMatch) {
-        var query = imgMatch[1].trim();
         showTyping();
         setTimeout(function() {
             hideTyping();
-            fetchImages(query);
+            fetchImages(imgMatch[1].trim());
+            isGenerating = false;
         }, 800);
         return;
     }
 
     showTyping();
-    setTimeout(function() {
-        hideTyping();
-        var response = getResponse(text);
-        addMessage(response, false);
+    const response = await generateAIResponse(text);
+    hideTyping();
+    addMessage(response, false);
 
-        var respSentiment = detectSentiment(response);
-        setExpression(respSentiment, 3000);
+    chatHistory.push({ user: text, bot: response });
+    if (chatHistory.length > 20) chatHistory.shift();
 
-        if (sentiment === 'love' || sentiment === 'flirty') {
-            for (var i = 0; i < 3; i++) {
-                (function(idx) {
-                    setTimeout(function() { spawnHeart(); }, idx * 300);
-                })(i);
-            }
+    const respSentiment = detectSentiment(response);
+    setExpression(respSentiment, 3000);
+
+    if (sentiment === 'love' || sentiment === 'flirty') {
+        for (let i = 0; i < 3; i++) {
+            setTimeout(function() { spawnHeart(); }, i * 300);
         }
-    }, 1000 + Math.random() * 1000);
+    }
+    isGenerating = false;
 }
+
+window.sendMessage = sendMessage;
 
 function sendQuick(text) {
     userInput.value = text;
     sendMessage();
 }
+window.sendQuick = sendQuick;
 
 // ===== IMAGE SEARCH =====
 function searchImages() {
-    var query = prompt('What images should I search for?\n\nExamples: cute puppies, sunset beach, anime girls, etc.');
+    const query = prompt('What images should I search for?\n\nExamples: cute puppies, sunset beach, etc.');
     if (query) {
         userInput.value = 'Search images of ' + query;
         sendMessage();
     }
 }
+window.searchImages = searchImages;
 
 function fetchImages(query) {
     addMessage('Searching for "' + query + '"...', false);
-
-    var imageUrls = [];
-
-    try {
-        if (CONFIG.imageApi === 'unsplash') {
-            imageUrls = [
-                'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=1',
-                'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=2',
-                'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=3',
-                'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=4'
-            ];
-        } else {
-            var ts = Date.now();
-            imageUrls = [
-                'https://picsum.photos/400/300?random=' + ts + '1',
-                'https://picsum.photos/400/300?random=' + ts + '2',
-                'https://picsum.photos/400/300?random=' + ts + '3',
-                'https://picsum.photos/400/300?random=' + ts + '4'
-            ];
-        }
-
-        addMessage('Here are some images of "' + query + '"!', false, imageUrls);
-    } catch (e) {
-        addMessage('I could not find images for "' + query + '" right now, but I can try again!', false);
-    }
+    const imageUrls = [
+        'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=1',
+        'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=2',
+        'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=3',
+        'https://source.unsplash.com/400x300/?' + encodeURIComponent(query) + '&sig=4'
+    ];
+    addMessage('Here are some images of "' + query + '"!', false, imageUrls);
 }
+window.fetchImages = fetchImages;
 
 // ===== LIGHTBOX =====
 function openLightbox(src) {
     document.getElementById('lightboxImg').src = src;
     document.getElementById('lightbox').classList.add('active');
 }
+window.openLightbox = openLightbox;
+
 function closeLightbox() {
     document.getElementById('lightbox').classList.remove('active');
 }
+window.closeLightbox = closeLightbox;
+
+// ===== HEARTS =====
+function spawnHeart() {
+    if (!CONFIG.heartsEnabled) return;
+    const heart = document.createElement('div');
+    heart.className = 'heart-float';
+    const hearts = ['W', 'W', 'W', 'W', 'W', 'W'];
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = (Math.random() * window.innerWidth) + 'px';
+    heart.style.top = (window.innerHeight - 100) + 'px';
+    heart.style.fontSize = (15 + Math.random() * 15) + 'px';
+    document.body.appendChild(heart);
+    setTimeout(function() { heart.remove(); }, 3000);
+}
+
+// ===== SETTINGS =====
+function openSettings() { settingsOverlay.classList.add('active'); }
+window.openSettings = openSettings;
+function closeSettings() { settingsOverlay.classList.remove('active'); }
+window.closeSettings = closeSettings;
+settingsOverlay.addEventListener('click', function(e) { if (e.target === settingsOverlay) closeSettings(); });
+
+const colorOpts = document.querySelectorAll('.color-option');
+for (let i = 0; i < colorOpts.length; i++) {
+    colorOpts[i].addEventListener('click', function() {
+        for (let j = 0; j < colorOpts.length; j++) colorOpts[j].classList.remove('selected');
+        this.classList.add('selected');
+    });
+}
+
+function updateAiBadge() {
+    const badge = document.getElementById('aiBadge');
+    if (CONFIG.aiMode) { badge.textContent = 'AI ON'; badge.classList.remove('off'); }
+    else { badge.textContent = 'AI OFF'; badge.classList.add('off'); }
+}
+window.updateAiBadge = updateAiBadge;
+
+function saveSettings() {
+    CONFIG.name = document.getElementById('companionName').value || 'Aria';
+    CONFIG.systemPrompt = document.getElementById('systemPrompt').value;
+    CONFIG.aiMode = document.getElementById('aiToggle').classList.contains('on');
+    CONFIG.nsfwEnabled = document.getElementById('nsfwToggle').classList.contains('on');
+    CONFIG.heartsEnabled = document.getElementById('heartsToggle').classList.contains('on');
+    CONFIG.voiceEnabled = document.getElementById('voiceToggle').classList.contains('on');
+    CONFIG.userName = document.getElementById('userName').value;
+
+    const selectedColor = document.querySelector('.color-option.selected');
+    if (selectedColor) {
+        CONFIG.themeColor = selectedColor.dataset.color;
+        CONFIG.grad1 = selectedColor.dataset.grad1;
+        CONFIG.grad2 = selectedColor.dataset.grad2;
+    }
+
+    document.documentElement.style.setProperty('--primary', CONFIG.themeColor);
+    document.documentElement.style.setProperty('--bg-gradient-start', CONFIG.grad1);
+    document.documentElement.style.setProperty('--bg-gradient-end', CONFIG.grad2);
+    document.documentElement.style.setProperty('--user-msg-bg', CONFIG.themeColor);
+
+    document.getElementById('avatarName').textContent = 'W ' + CONFIG.name;
+    document.getElementById('headerName').innerHTML = CONFIG.name + ' <span class="ai-mode-badge ' + (CONFIG.aiMode ? '' : 'off') + '" id="aiBadge">' + (CONFIG.aiMode ? 'AI ON' : 'AI OFF') + '</span>';
+
+    closeSettings();
+    addMessage('Settings updated! I am now ' + CONFIG.name + (CONFIG.aiMode ? ' with my AI brain active!' : ' in simple mode.'), false);
+    setExpression('happy', 3000);
+}
+window.saveSettings = saveSettings;
 
 // ===== EYE TRACKING =====
 document.addEventListener('mousemove', function(e) {
-    var irisL = document.getElementById('irisLeft');
-    var irisR = document.getElementById('irisRight');
+    const irisL = document.getElementById('irisLeft');
+    const irisR = document.getElementById('irisRight');
     if (!irisL || !irisR) return;
-
-    var avatarRect = document.getElementById('avatar').getBoundingClientRect();
-    var centerX = avatarRect.left + avatarRect.width / 2;
-    var centerY = avatarRect.top + avatarRect.height / 2;
-
-    var angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
-    var distance = Math.min(3, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 50);
-
-    var x = Math.cos(angle) * distance;
-    var y = Math.sin(angle) * distance;
-
+    const avatarRect = document.getElementById('avatar').getBoundingClientRect();
+    const centerX = avatarRect.left + avatarRect.width / 2;
+    const centerY = avatarRect.top + avatarRect.height / 2;
+    const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+    const distance = Math.min(3, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 50);
+    const x = Math.cos(angle) * distance;
+    const y = Math.sin(angle) * distance;
     irisL.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
     irisR.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
 });
 
 // ===== BLINK =====
 function blink() {
-    var eyeL = document.getElementById('eyeLeft');
-    var eyeR = document.getElementById('eyeRight');
+    const eyeL = document.getElementById('eyeLeft');
+    const eyeR = document.getElementById('eyeRight');
     if (eyeL && eyeR) {
         eyeL.classList.add('blink');
         eyeR.classList.add('blink');
-        setTimeout(function() {
-            eyeL.classList.remove('blink');
-            eyeR.classList.remove('blink');
-        }, 300);
+        setTimeout(function() { eyeL.classList.remove('blink'); eyeR.classList.remove('blink'); }, 300);
     }
     setTimeout(blink, 3000 + Math.random() * 4000);
 }
@@ -1260,15 +806,13 @@ setTimeout(blink, 2000);
 
 // ===== ENTER KEY =====
 userInput.addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') {
-        e.preventDefault();
-        sendMessage();
-    }
+    if (e.key === 'Enter') { e.preventDefault(); sendMessage(); }
 });
 
 // ===== INIT =====
 userInput.focus();
 setExpression('happy', 3000);
+loadAI();
 </script>
 </body>
 </html>
